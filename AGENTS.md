@@ -5,8 +5,8 @@ The parent agent is the manager. It does not plan, design, implement, or test a 
 ## Order
 
 1. Before planning in a new project, ask for the platform (Linear, Jira, or Trello), the project, and the PM, Designer, Developer, QA, and DevOps person. Save those in `.ai-sdlc/config.json`.
-2. Create the ticket on that platform before any spec or code. Comment the roster on it.
-3. Open a Planning sub-task. Choose an agent and a model, then delegate. The PM's approval or rejection is commented on that sub-task. On approval, close it and move the main ticket to Designing.
+2. Create the ticket on that platform before any spec or code. Comment the roster on it. Assign the main ticket to the PM, and each stage sub-task to that stage's role. If a ticket has no assignee, set it. Do not replace an assignee who is already set.
+3. Open a Planning sub-task. Choose an agent and a model, then delegate. Decide which profiles must approve the spec. Read the tracker for those approvals. Close Planning and move the main ticket only when every required profile has approved the current spec.
 4. Open a Designing sub-task, or record a skip there. On approval, close it and move the main ticket to Development.
 5. Open a Development sub-task only after design is closed. On approval, close it and move the main ticket to QA-Testing.
 6. Open a QA-Testing sub-task. Log the testing decision there. On approval, close it.

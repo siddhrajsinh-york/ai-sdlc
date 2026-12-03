@@ -18,9 +18,13 @@ The tracker is whatever this project configured. Do not assume Linear.
 
 Read `.ai-sdlc/config.json`. Before the first planning pass in a project, these must be set: `platform`, `project`, and a name for the PM, Designer, Developer, QA, and DevOps person. An older config may call `project` `team`, QA `Tester`, and DevOps `Release`. Treat those as the same fields.
 
-If the file is missing, or any of those values is empty, stop and ask. Do not invent them, and do not open a ticket yet.
+If `platform`, `project` (or `team`), and every profile name are already set, use them while continuing an open ticket. Do not ask again on a later stage of that ticket.
 
-Ask for:
+Before you open a new master ticket, or start a new module, show the saved platform, project, and roster and wait for the user to confirm or change them. Do not create the ticket until they answer. Write any change into `config.json`.
+
+If the file is missing, or a required value is empty, stop and ask for the empty ones only. Do not invent them, and do not open a ticket yet.
+
+Ask only for what is missing:
 
 - Platform: Linear, Jira, or Trello
 - Project: the Linear team, the Jira project key, or the Trello board
@@ -30,9 +34,14 @@ Ask for:
 - QA, for testing
 - DevOps, for deployment
 
-Write the answers into `config.json`. Leave `labels` unchanged. Show the saved values and ask the user to confirm them once. On a later ticket, show the saved roster and ask only if they want to change it.
+Write the answers into `config.json`. Leave `labels` and the values that were already set unchanged.
 
-Copy the confirmed profiles onto the ticket file. Post this comment on the main ticket, then start planning:
+When the roster is confirmed, bind each profile to a tracker user. Do not ask anyone to type their name later so an approval will count.
+
+- Linear: call `whoami`. A profile matches the signed-in user when its name equals `user.name`, `user.displayName`, or `user.email`, ignoring case. If the saved name is only a label and the user just confirmed that label is this person, store `userId` and `email` from `whoami` on that profile. If the label is someone else, resolve them with `list_users` and store that user's id and email. If two users match, ask which one.
+- Jira or Trello: look up the connected server's current-user tool and its user lookup. Do not invent the tool name. Store the same `userId` and `email`. If that server has no current-user tool, stop. A typed name is not a substitute.
+
+Copy the confirmed profiles, including `userId` and `email`, onto the ticket file. Post this comment on the main ticket, then start planning:
 
 ```
 Stage: profiles
@@ -77,19 +86,47 @@ Launch the agent you chose. Pass the model you chose on that launch. Also pass t
 
 The main ticket is the parent. Each stage is its own sub-task. The conversation for a stage goes on that sub-task: agent choice, ready notes, rejections, and approvals. A planning rejection is a comment on the Planning sub-task. It does not go on the parent.
 
-Open the sub-task when the stage starts, before the specialist runs. Create it with `save_issue`: `team` from config, `parentId` set to the main ticket id, `title` set to `Planning`, `Designing`, `Development`, `QA-Testing`, or `Deployment`, and `state` set to that same status. Store its id and URL in `active.json` under `subtasks`. If this stage already has a sub-task, reuse it. Do not open the next stage's sub-task early.
+Open the sub-task when the stage starts, before the specialist runs. Create it with `save_issue`: `team` from config, `parentId` set to the main ticket id, `title` set to `Planning`, `Designing`, `Development`, `QA-Testing`, or `Deployment`, `state` set to that same status, and `assignee` set to that stage's person. Store its id and URL in `active.json` under `subtasks`. If this stage already has a sub-task, reuse it. Do not open the next stage's sub-task early.
 
 The sub-task description is the stage file, replaced whenever the specialist returns and again when the stage is approved. Comments stay the conversation. Do not paste the conversation into the description.
 
-On approval, post the approval comment on the sub-task, set that sub-task's state to `Done`, and only then move the main ticket. The main ticket gets one transition comment and its status changes to the next stage. A rejection comment stays on the open sub-task. Leave that sub-task open, and do not change the main ticket's status.
+On a stage that has a single approver, post the approval comment on the sub-task, set that sub-task's state to `Done`, and only then move the main ticket. The main ticket gets one transition comment and its status changes to the next stage. A rejection comment stays on the open sub-task. Leave that sub-task open, and do not change the main ticket's status.
+
+Planning is not a single approver. The spec moves on only when every profile you required has approved the current spec on the tracker.
 
 Deployment plan approval does not close the Deployment sub-task. Close it after the outcome approval. A deployment skip is one approval on that sub-task, then close it, and set the main ticket to `Monitoring` instead of `Deployment`.
 
 The profile roster and `Stage: verified` stay on the parent. Post `Stage: verified` only after the last required sub-task is `Done`, and in that step set the main ticket to `Monitoring`.
 
+## Assignees
+
+The main ticket belongs to the PM. Each stage sub-task belongs to the person configured for that stage:
+
+- Planning → PM
+- Designing → Designer
+- Development → Developer
+- QA-Testing → QA. An older config calls this Tester.
+- Deployment → DevOps. An older config calls this Release.
+
+Set the assignee when you create the ticket. Prefer the profile's `userId`, then `email`, then `name`. On Linear, pass that value as `assignee` on `save_issue`. On Jira or Trello, use the connected server's assign field. Do not invent a person the server cannot resolve.
+
+Whenever you open or resume the main ticket or a stage sub-task, read its assignee. If it is empty, assign the role above. Leave an assignee who is already set. Several profiles may have to approve the spec. The Planning sub-task still has one assignee, the PM.
+
+If the tracker cannot set an assignee, say so and stop. Do not continue with the ticket left unassigned.
+
 ## Approval gate
 
-After a specialist returns, post a ready comment on the stage sub-task, naming the approver, then stop. Do not start the next stage.
+After a specialist returns, post a ready comment on the stage sub-task, then stop. Do not start the next stage.
+
+For the spec, decide which profiles must approve it. Choose from the saved roster, and say why each one is required. The PM is always required. Add the Designer when the spec locks a UI, API, or data shape. Add the Developer when it locks modules, runtimes, or implementation constraints. Add QA when the acceptance criteria need a test judgment. Add DevOps when it locks deploy, edge, hosting, or traffic. Name that set on the Planning sub-task and store it as `requiredApprovers` on the ticket file.
+
+```
+Required approvals
+- PM, <name> — owns the outcome
+- DevOps, <name> — spec locks edge runtime and webhook receivers
+```
+
+A stage other than planning keeps the one profile already assigned to that stage.
 
 ```
 Stage: planning
@@ -97,25 +134,39 @@ Status: awaiting approval
 Agent: <agent you chose>
 Model: <model you chose>
 Why: <why this agent and model for this ticket>
-Approver: <name> (<role>)
+Approvers: <required profiles, or the single profile for this stage>
 Summary: ...
 Status: Planning
 ```
 
-Accept an approval only when the user names the profile owner for that stage. A bare "approved" or "go" is not an approval. A different person's name is not an approval. Ask again and do not log it.
+Ask for approved or rejected. Do not ask the user to reply with their name.
 
-On a real decision, post the approval comment before doing anything else. Use the current local time in ISO-8601. If the comment fails, do not advance.
+Read the stage sub-task comments on the tracker before you decide the stage is complete. A profile counts only when that role has an `Approval: approved` comment on the current spec. Chat is not enough until you log it on the sub-task. A local note in `active.json` does not replace the tracker.
+
+Identify the person with the tracker before you log the decision.
+
+- Linear: call `whoami`.
+- Jira or Trello: call the connected server's current-user tool. Look up its name. Do not invent one.
+
+The decision counts for every required role whose `userId` or `email` is that user. A roster name that equals the user's name, display name, or email counts too. One statement covers every role bound to that same user. It does not cover a role bound to someone else.
+
+"Approved" or "rejected" is enough once the user matches. If they say what must change, log `Approval: rejected` with those gaps and rewrite. If the tool fails, or the user matches no required role, stop. Do not accept a name typed in chat instead.
+
+On a real decision, post that profile's comment before you do anything else. Use the current local time in ISO-8601. If the comment fails, do not advance. Then read the sub-task again. For the spec, move only when every required profile has approved after the latest rejection. One missing profile keeps Planning open. A rejection from any required profile clears the set: earlier approvals do not carry over to the rewritten spec.
 
 ```
 Approval: approved
 Stage: planning
-Approver: <name>
-Role: PM
+Approver: <user.name from the tracker>
+Roles: PM, Designer
+Identity: <platform> <userId>
 At: 2026-12-01T17:10:00+05:30
 Artifact: docs/sdlc/TEAM-1/planning.md
 Note: <short note, or "none">
 Status: <next stage status>
 ```
+
+List every role this user just covered. Append one `approvals` entry per role.
 
 A rejection keeps the current status. Set the next status only when the parent actually moves to the next stage.
 
@@ -125,10 +176,10 @@ Append each decision to `active.json` `approvals`.
 
 ## Loop
 
-1. More than one ticket may be open. Each ticket has its own file, `.ai-sdlc/tickets/<id>.json`, with the same fields as `active.json`. `active.json` is only the ticket this message is about. If the user names an id, or the message clearly continues one open ticket, read that ticket file, copy it to `active.json`, and resume at its `stage`. If a new issue is clearly a different piece of work, save the current `active.json` into `tickets/<id>.json` first, then open the new ticket. Leave the others open. Ask which ticket only when the message could apply to more than one.
-2. No ticket yet: create one, then write both `active.json` and `tickets/<id>.json`. Update both whenever that ticket changes.
-3. Set or confirm profiles. Log the roster on the parent. Leave the parent status at `Todo`. No planning before that comment exists.
-4. Open the Planning sub-task, set the parent status to `Planning`, then delegate planning. The PM's rejection or approval goes on that sub-task. On approval, close it and set the parent to the next stage.
+1. More than one ticket may be open. Each ticket has its own file, `.ai-sdlc/tickets/<id>.json`, with the same fields as `active.json`. `active.json` is only the ticket this message is about. If the user names an id, or the message clearly continues one open ticket, read that ticket file, copy it to `active.json`, and resume at its `stage`. Do not re-confirm the config. If a new issue is clearly a different piece of work or a new module, save the current `active.json` into `tickets/<id>.json` first. Leave the others open. Ask which ticket only when the message could apply to more than one.
+2. Before creating the new master ticket, confirm the saved platform, project, and roster with the user. Then create it, assign it to the PM, and write both `active.json` and `tickets/<id>.json`. Update both whenever that ticket changes. If the parent or a stage sub-task has no assignee, set the one from the roster. Do not replace an assignee who is already set.
+3. Log the confirmed roster on the parent. Leave the parent status at `Todo`. No planning before that comment exists.
+4. Open the Planning sub-task, set the parent status to `Planning`, then delegate planning. Decide which profiles must approve the spec, and log that set on the sub-task. Read the tracker for their approvals. Close Planning and move the parent only when every required profile has approved the current spec.
 5. If design is in scope, open the Designing sub-task, set the parent to `Designing`, and delegate design. On approval, close it. If design is skipped, approve that skip on the Designing sub-task, close it, and set the parent to `Development`.
 6. Open the Development sub-task, set the parent to `Development`, and delegate development. On approval, close it.
 7. Open the QA-Testing sub-task, set the parent to `QA-Testing`, and delegate testing. Approve it only after the tester reports every criterion met or the user explicitly waives one. Otherwise the rejection stays on this sub-task and the parent stays at `QA-Testing`. On approval, close it.
@@ -143,8 +194,8 @@ Create the main ticket before a spec or any code. Skip create when an open ticke
 
 When the stage changes, set the main ticket status to that stage name: `Todo`, then `Planning`, `Designing`, `Development`, `QA-Testing`, `Deployment`, and `Monitoring`. Close a finished stage sub-task as `Done`. A rejection does not change the parent status. If the tracker has no status by that name, say so and stop. Do not invent a substitute.
 
-- `linear`: use the Linear connection the user has. When that connection is the Linear MCP, create and update with `save_issue`, comment with `save_comment`, and set `parentId` for a sub-task. `team` is `project`, or the older `team` field. If a call is unauthenticated, call `mcp_auth` for that connection and retry once.
-- `jira` and `trello`: do not pick a client for the user. Ask them to connect their own server, such as an Atlassian MCP, and then use the tools that server exposes. Create, comment, set status, and open a child ticket when those tools can do it.
+- `linear`: use the Linear connection the user has. When that connection is the Linear MCP, create and update with `save_issue`, comment with `save_comment`, and set `parentId` for a sub-task. `team` is `project`, or the older `team` field. Set `assignee` to the PM on the main ticket and to the stage's person on a sub-task. If a call is unauthenticated, call `mcp_auth` for that connection and retry once.
+- `jira` and `trello`: do not pick a client for the user. Ask them to connect their own server, such as an Atlassian MCP, and then use the tools that server exposes. Create, comment, set status, set the assignee, and open a child ticket when those tools can do it.
 
 If the chosen platform has no connected tool, stop and tell the user to connect one. Do not invent a ticket id, and do not substitute a different product.
 
@@ -160,11 +211,11 @@ If the chosen platform has no connected tool, stop and tell the user to connect 
     "design": "docs/sdlc/TEAM-1/design.md"
   },
   "profiles": {
-    "planning": { "role": "PM", "name": "Priya Shah" },
+    "planning": { "role": "PM", "name": "Priya Shah", "userId": "", "email": "" },
     "design": { "role": "Designer", "name": "Alex Kim" },
     "development": { "role": "Developer", "name": "Sam Ortiz" },
     "testing": { "role": "Tester", "name": "Jordan Lee" },
-    "deployment": { "role": "Release", "name": "Morgan Dale" }
+    "deployment": { "role": "DevOps", "name": "Morgan Dale" }
   },
   "subtasks": {
     "planning": { "id": "TEAM-2", "url": "https://linear.app/...", "state": "done" },

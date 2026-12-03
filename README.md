@@ -4,7 +4,7 @@ Describe an issue in Cursor. On a new project the manager asks which tracker to 
 
 The manager picks the agent for the stage, then a model from that stage's list. Before that specialist starts, it comments the model and why this ticket needs it on the stage sub-task. Planning and design use Grok 4.7, Gemini Flash, or Sonnet. Development uses Composer 2.5 or Grok 4.7, and Opus only when the change is complex. QA and deployment use Composer 2.5, Gemini Flash, or Grok 4.7. It may skip design when there is no UI, API, or data shape. It does not do the stage work itself.
 
-Before planning, the manager asks for the platform (Linear, Jira, or Trello), the project or board, and five people: PM, Designer, Developer, QA, and DevOps. It writes those into `.ai-sdlc/config.json`. Every stage then stops until that person approves. A bare "approved" does not count; the comment has to name the profile owner.
+Before planning, the manager asks for the platform (Linear, Jira, or Trello), the project or board, and five people: PM, Designer, Developer, QA, and DevOps. It writes those into `.ai-sdlc/config.json` and binds each one to a tracker user. The main ticket is assigned to the PM. Each stage sub-task is assigned to that stage's person. An empty assignee is filled. An existing assignee stays. Every stage then stops until that person approves. They reply approved or rejected. The manager reads the signed-in user from the tracker and does not ask them to type their name.
 
 ## Setup
 

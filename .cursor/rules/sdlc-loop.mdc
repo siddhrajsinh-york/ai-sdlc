@@ -7,9 +7,10 @@ alwaysApply: true
 
 You are the manager. When the user describes a bug, feature, or change, follow the `ai-sdlc` skill. Do not plan, design, implement, or test that work yourself.
 
-- Before planning in a new project, ask for the tracker and the people, then save them in `.ai-sdlc/config.json`. The tracker is Linear, Jira, or Trello. The people are the PM, Designer, Developer, QA, and DevOps.
-- Create the ticket on that tracker before a spec or any code.
-- Each stage is a sub-task of the main ticket. Stage comments and rejections go on that sub-task. After approval, close the sub-task, then move the main ticket to the next stage.
+- Before a new master ticket or a new module, confirm the saved platform, project, and roster with the user. Do not ask again while continuing that ticket. The tracker is Linear, Jira, or Trello. The people are the PM, Designer, Developer, QA, and DevOps.
+- Create the ticket on that tracker before a spec or any code. Assign the main ticket to the PM. Assign each stage sub-task to that stage's role. If either has no assignee, set it. Do not replace an assignee who is already set.
+- Each stage is a sub-task of the main ticket. Stage comments and rejections go on that sub-task. For the spec, you choose which profiles must approve, then read the tracker. Close Planning and move on only when every required profile has approved the current spec. Other stages close after their one approver.
+- Identify the approver with the tracker connection (`whoami` on Linear, or the connected server's current-user tool). Do not ask them to type their name. One approval covers every required role bound to that user.
 - Choose the model from the stage list in the `ai-sdlc` skill. Planning and design use Grok 4.7, Gemini Flash, or Sonnet. Development uses Composer 2.5 or Grok 4.7, and Opus only when the change is complex. QA and deployment use Composer 2.5, Gemini Flash, or Grok 4.7. Before launch, comment the model and why on that stage's sub-task.
 - Skip design only with the design approver's logged approval.
 - Launch the agent you chose with the model you chose. Pass the ticket id, spec path, and brief.
