@@ -4,12 +4,12 @@ Describe an issue. On a new project the manager asks which tracker to use and wh
 
 The manager picks the specialist for the stage, then a model from the saved catalog. Before that specialist starts, it comments the model and why this ticket needs it on the stage sub-task. Planning and design use a mid-tier model. Development uses a fast model, or a high-tier model only when the change is complex. QA and deployment use a fast model, otherwise mid. It may skip design when there is no UI, API, or data shape. It does not do the stage work itself.
 
-Before planning, the manager asks for the platform (Linear, Jira, or Trello), the project or board, and five people: PM, Designer, Developer, QA, and DevOps. It writes those into `.ai-sdlc/config.json` and binds each one to a tracker user. The main ticket is assigned to the PM. Each stage sub-task is assigned to that stage's person. An empty assignee is filled. An existing assignee stays. Every stage then stops until every role required for that stage has approved. The stage's own role is always required, and the manager adds another role when the artifact needs that judgment. They reply approved or rejected. The manager reads the signed-in user from the tracker and does not ask them to type their name.
+Before planning, the manager asks for the platform (Linear, Jira, or Trello), the project or board, the ticket project, and five people: PM, Designer, Developer, QA, and DevOps. It writes those into `.ai-sdlc/config.json` and binds each person to a tracker user. The ticket project is asked once. After that, every master ticket is filed there. The main ticket is assigned to the PM. Each stage sub-task is assigned to that stage's person. An empty assignee is filled. An existing assignee stays. Every stage then stops until every role required for that stage has approved. The stage's own role is always required, and the manager adds another role when the artifact needs that judgment. They reply approved or rejected. The manager reads the signed-in user from the tracker and does not ask them to type their name.
 
 ## Setup
 
 1. Connect the tracker yourself. Linear uses your Linear connection. For Jira or Trello, connect your own server, such as an Atlassian MCP.
-2. Describe the issue, or run the intake command. The manager asks for the prerequisites when `platform`, `project`, or a person's name is empty. Intake stops after design approval. It does not write product code.
+2. Describe the issue, or run the intake command. The manager asks for the prerequisites when `platform`, `project`, `ticketProject`, or a person's name is empty. Intake stops after design approval. It does not write product code.
 
 A stage change sets the main ticket to Planning, Designing, Development, QA-Testing, Deployment, or Monitoring when the tracker has that status.
 
