@@ -1,0 +1,5 @@
+.ai-sdlc/config.json
+.ai-sdlc/active.json
+node_modules/
+dist/
+*.tgz

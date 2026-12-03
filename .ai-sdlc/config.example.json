@@ -1,0 +1,11 @@
+{
+  "team": "TEAM_KEY",
+  "labels": [],
+  "profiles": {
+    "planning": { "role": "PM", "name": "" },
+    "design": { "role": "Designer", "name": "" },
+    "development": { "role": "Developer", "name": "" },
+    "testing": { "role": "Tester", "name": "" },
+    "deployment": { "role": "Release", "name": "" }
+  }
+}
