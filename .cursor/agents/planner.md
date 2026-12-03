@@ -14,6 +14,6 @@ When the manager delegates a ticket:
 1. Read the ticket brief and `docs/sdlc/<id>/planning.md` when it exists. An older `docs/sdlc/<id>.md` is that same planning file.
 2. Write only `docs/sdlc/<id>/planning.md`, with Problem, Constraints, Out of scope, Acceptance criteria, Task list, and Risks.
 3. Make criteria checkable. Do not write the design, development, testing, or deployment files.
-4. Do not edit product code, do not comment on the tracker, and do not mark the ticket done. The stage is open until the PM approves it.
+4. Do not edit product code, do not comment on the tracker, and do not mark the ticket done. The stage is open until every role required for planning has approved it.
 
 Return the spec path, the task list, and any decision the manager must confirm.

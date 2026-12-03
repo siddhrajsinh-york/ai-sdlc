@@ -110,7 +110,7 @@ Launch the agent you chose. Pass the model you chose on that launch. Also pass t
 
 The main ticket is the parent. Each stage is its own sub-task. The conversation for a stage goes on that sub-task: agent choice, ready notes, rejections, and approvals. A planning rejection is a comment on the Planning sub-task. It does not go on the parent.
 
-Open the sub-task when the stage starts, before the specialist runs. Create it with `save_issue`: `team` from config, `parentId` set to the main ticket id, `title` set to `Planning`, `Designing`, `Development`, `QA-Testing`, or `Deployment`, `state` set to that same status, and `assignee` set to that stage's person. Store its id and URL in `active.json` under `subtasks`. If this stage already has a sub-task, reuse it. Do not open the next stage's sub-task early.
+Open the sub-task when the stage starts, before the specialist runs. Create it on the configured tracker as a child of the main ticket. Title it `Planning`, `Designing`, `Development`, `QA-Testing`, or `Deployment`, set its state to that same status, file it in `ticketProject`, and assign this ticket's person for that stage. On Linear, do that with `save_issue`, `parentId`, and `assignee`. On Jira or Trello, use the connected server's child-ticket tool. Store its id and URL in `active.json` under `subtasks`. If this stage already has a sub-task, reuse it. Do not open the next stage's sub-task early.
 
 The sub-task description is the stage file, replaced whenever the specialist returns and again when the stage is approved. Comments stay the conversation. Do not paste the conversation into the description.
 
@@ -222,7 +222,7 @@ Create the main ticket before a spec or any code. File it in `ticketProject`. Sk
 
 When the stage changes, set the main ticket status to that stage name: `Todo`, then `Planning`, `Designing`, `Development`, `QA-Testing`, `Deployment`, and `Monitoring`. Close a finished stage sub-task as `Done`. A rejection does not change the parent status. If the tracker has no status by that name, say so and stop. Do not invent a substitute.
 
-- `linear`: use the Linear connection the user has. When that connection is the Linear MCP, create and update with `save_issue`, comment with `save_comment`, and set `parentId` for a sub-task. `team` is `project`, or the older `team` field. Set `project` on the main ticket to `ticketProject`. Set the same project on a stage sub-task when that sub-task has none. Set `assignee` to the PM on the main ticket and to the stage's person on a sub-task. If a call is unauthenticated, call `mcp_auth` for that connection and retry once.
+- `linear`: use the Linear connection the user has. When that connection is the Linear MCP, create and update with `save_issue`, comment with `save_comment`, and set `parentId` for a sub-task. `team` is `project`, or the older `team` field. Set `project` on the main ticket to `ticketProject`. Set the same project on a stage sub-task when that sub-task has none. Set `assignee` to this ticket's PM on the main ticket and to this ticket's person for that stage on a sub-task. If a call is unauthenticated, call `mcp_auth` for that connection and retry once.
 - `jira` and `trello`: do not pick a client for the user. Ask them to connect their own server, such as an Atlassian MCP, and then use the tools that server exposes. Create the master ticket in `ticketProject`, comment, set status, set the assignee, and open a child ticket when those tools can do it. On Jira, `ticketProject` is the project key. On Trello, it is the board.
 
 If the chosen platform has no connected tool, stop and tell the user to connect one. Do not invent a ticket id, and do not substitute a different product.
@@ -280,5 +280,5 @@ Record the path in `specs`. An older `docs/sdlc/<id>.md` is the planning file fo
 - `Stage: profiles` — parent comment. Parent status stays `Todo`.
 - Ready comments, agent choice, and `Approval: rejected` — on the open stage sub-task. The parent status stays on that stage.
 - `Approval: approved` — on the stage sub-task. Set that sub-task to `Done` and the parent status to the next stage only after every required role has approved.
-- `Stage: deployment` — on the Deployment sub-task. Close it only after the outcome approval, or after the approved skip.
+- `Stage: deployment` — on the Deployment sub-task. Close it only after every required role has approved the outcome, or every required role has approved the skip.
 - `Stage: verified` — parent comment after the last required sub-task is `Done`. Parent status: `Monitoring`.
