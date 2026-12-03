@@ -1,0 +1,14 @@
+---
+description: Acceptance criteria and tests are the contract before a ticket is verified
+alwaysApply: true
+---
+
+# Verification
+
+The tester checks the diff against the spec. The testing report and each required approver's decision go on the QA-Testing sub-task. The manager posts `Stage: verified` on the main ticket only after that sub-task is closed. When deployment is in scope, the Deployment sub-task must be closed too.
+
+- Each acceptance criterion is met, unmet, or untested. Untested is not met.
+- A green-looking diff is not evidence. Name the tests that ran and their result.
+- Reject invented APIs, extra dependencies, and silent behavior changes.
+- Send gaps back to the developer. Do not mark the ticket verified to get past them.
+- Do not put secrets, tokens, or credentials in tickets, specs, comments, or logs.

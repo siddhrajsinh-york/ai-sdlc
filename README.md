@@ -8,6 +8,14 @@ Before planning, the manager asks for the platform (Linear, Jira, or Trello), th
 
 ## Setup
 
+Install this workflow in another project with the skills CLI:
+
+```bash
+npx skills add <owner>/ai-sdlc --skill ai-sdlc
+```
+
+From this repository, `npx skills add . --skill ai-sdlc` installs the same skill. The skill folder is `skills/ai-sdlc`.
+
 1. Connect the tracker yourself. Linear uses your Linear connection. For Jira or Trello, connect your own server, such as an Atlassian MCP.
 2. Describe the issue, or run the intake command. The manager asks for the prerequisites when `platform`, `project`, `ticketProject`, or a person's name is empty. Intake stops after design approval. It does not write product code.
 

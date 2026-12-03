@@ -1,0 +1,18 @@
+{
+  "platform": "",
+  "project": "",
+  "ticketProject": { "name": "", "id": "" },
+  "labels": [],
+  "models": {
+    "source": "",
+    "fetchedAt": "",
+    "available": []
+  },
+  "profiles": {
+    "planning": { "role": "PM", "name": "" },
+    "design": { "role": "Designer", "name": "" },
+    "development": { "role": "Developer", "name": "" },
+    "testing": { "role": "QA", "name": "" },
+    "deployment": { "role": "DevOps", "name": "" }
+  }
+}
