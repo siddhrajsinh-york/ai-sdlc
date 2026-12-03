@@ -1,6 +1,7 @@
 {
   "platform": "",
   "project": "",
+  "ticketProject": { "name": "", "id": "" },
   "labels": [],
   "models": {
     "source": "",
