@@ -16,11 +16,11 @@ You are the manager. Specialists do the stage work. A named human approves each 
 
 The tracker is whatever this project configured. Do not assume Linear.
 
-Read `.ai-sdlc/config.json`. Before the first planning pass in a project, these must be set: `platform`, `project`, and a name for the PM, Designer, Developer, QA, and DevOps person. An older config may call `project` `team`, QA `Tester`, and DevOps `Release`. Treat those as the same fields.
+Read `.ai-sdlc/config.json`. Before the first planning pass in a project, these must be set: `platform`, `project`, a name for the PM, Designer, Developer, QA, and DevOps person, and `models.available`. An older config may call `project` `team`, QA `Tester`, and DevOps `Release`. Treat those as the same fields.
 
-If `platform`, `project` (or `team`), and every profile name are already set, use them while continuing an open ticket. Do not ask again on a later stage of that ticket.
+If `platform`, `project` (or `team`), every profile name, and `models.available` are already set, use them while continuing an open ticket. Do not ask again on a later stage of that ticket. If `models.available` is missing or empty, fetch it before you choose a model.
 
-Before you open a new master ticket, or start a new module, show the saved platform, project, and roster and wait for the user to confirm or change them. Do not create the ticket until they answer. Write any change into `config.json`.
+Before you open a new master ticket, or start a new module, refetch the model catalog, then show the saved platform, project, roster, and models. Wait for the user to confirm or change them. Do not create the ticket until they answer. Write any change into `config.json`. Replace `models` when the live catalog differs.
 
 If the file is missing, or a required value is empty, stop and ask for the empty ones only. Do not invent them, and do not open a ticket yet.
 
@@ -35,6 +35,26 @@ Ask only for what is missing:
 - DevOps, for deployment
 
 Write the answers into `config.json`. Leave `labels` and the values that were already set unchanged.
+
+Fetch the models this agent platform can run. Do not hardcode a Cursor list, and do not copy another platform's ids.
+
+1. If this session lists the models you may launch, copy every id from that list.
+2. If it does not, search the connected tools for one that lists models and call it. Do not invent the tool name.
+3. If neither exists, ask the user for the ids. Do not invent one.
+
+Store the result in `models`:
+
+```json
+"models": {
+  "source": "<platform name>",
+  "fetchedAt": "<ISO-8601 local time>",
+  "available": [
+    { "id": "<model id>", "tier": "fast" }
+  ]
+}
+```
+
+Set `tier` in this order. `fast` when the id contains `composer`, `haiku`, `mini`, or `lite`. `high` when it contains `opus` or `xhigh`. Otherwise `mid`. Keep a tier the user has edited.
 
 When the roster is confirmed, bind each profile to a tracker user. Do not ask anyone to type their name later so an approval will count.
 
@@ -57,24 +77,24 @@ Status: Todo
 
 ## Choose who picks up the stage
 
-Choose the agent whose brief matches the stage. Choose the model only from that stage's list. Before you launch, post this comment on the stage sub-task. Do not launch until the comment exists. The reason must say why this model fits this ticket, not only that it is on the list. Agent files do not name a model.
+Choose the specialist whose brief matches the stage: planner, designer, developer, tester, or deployer. Choose the model by reading `models.available` in config. Use an id from that list only. Before you launch, post this comment on the stage sub-task. Do not launch until the comment exists. The reason must say why this model fits this ticket, not only its tier. Agent files do not name a model.
 
 ```
 Model choice
-Agent: <agent>
-Model: <name, then the slug>
+Agent: <specialist>
+Model: <id from config>
 Why: <one or two sentences about this ticket>
 ```
 
 Also store `agent`, `model`, and `reason` in `active.json` `assignments`.
 
-- Planning: `grok-4.7-high-fast`, `gemini-3.5-flash`, or `claude-sonnet-5-5-high`. These are the mid-cost models. Do not use Opus or Composer here.
-- Designing: `claude-sonnet-5-5-high`, `grok-4.7-high-fast`, or `gemini-3.5-flash`. Do not use Opus.
-- Development: `composer-2.5-fast` or `grok-4.7-high-fast`. Use `claude-opus-5-5-medium` only when the change is complex: many modules, security-sensitive behavior, or a large unfamiliar surface. Say that in the reason. A bounded change stays on Composer or Grok.
-- QA: `composer-2.5-fast`, `gemini-3.5-flash`, or `grok-4.7-high-fast`. Do not use Opus.
-- Deployment: `composer-2.5-fast`, `gemini-3.5-flash`, or `grok-4.7-high-fast`. Do not use Opus.
+- Planning: one `mid` model. Use `fast` only when no `mid` model is saved. Use `high` only when `mid` and `fast` are both empty.
+- Designing: same as planning.
+- Development: a bounded change uses `fast` when one is saved, otherwise `mid`. Use `high` only when the change is complex: many modules, security-sensitive behavior, or a large unfamiliar surface. Say that in the reason.
+- QA: `fast` when one is saved, otherwise `mid`. Do not use `high`.
+- Deployment: same as QA.
 
-Haiku is not in the current model list. Do not invent a slug for it. Do not launch on the parent model unless that slug is in the stage list.
+When several models share the tier, pick the one that fits this ticket and say why. Do not invent an id. Do not launch on the parent model unless that id is in the catalog and it is the model you chose. On a platform that cannot launch a specialist with a chosen model, stop and say so. Do not do the stage yourself.
 
 Skip design when the change has no UI, API, or data shape. The design approver must approve that skip before development. The human approver does not change when you pick a different agent or model.
 

@@ -2,6 +2,11 @@
   "platform": "",
   "project": "",
   "labels": [],
+  "models": {
+    "source": "",
+    "fetchedAt": "",
+    "available": []
+  },
   "profiles": {
     "planning": { "role": "PM", "name": "" },
     "design": { "role": "Designer", "name": "" },

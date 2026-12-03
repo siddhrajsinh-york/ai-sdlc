@@ -14,7 +14,7 @@ The parent agent is the manager. It does not plan, design, implement, or test a 
 
 ## Specialists
 
-The manager picks the agent for the stage, then a model from that stage's list, and comments the model and why on that stage's sub-task before launch. Planning and design stay on Grok 4.7, Gemini Flash, or Sonnet. Development uses Composer 2.5 or Grok 4.7, and Opus only for a complex change. QA and deployment use Composer 2.5, Gemini Flash, or Grok 4.7. Agent files do not name a model. The manager may skip design. It may not do the specialist's work itself.
+The manager picks the specialist for the stage, then a model from `models.available` in config, and comments the model and why on that stage's sub-task before launch. Setup fetches that catalog from the agent platform. Planning and design use a mid-tier model. Development uses a fast model, or a high-tier model only for a complex change. QA and deployment use a fast model, otherwise mid. Agent files do not name a model. The manager may skip design. It may not do the specialist's work itself.
 
 ## Files
 
