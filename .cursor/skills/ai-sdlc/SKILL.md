@@ -96,9 +96,9 @@ Also store `agent`, `model`, and `reason` in `active.json` `assignments`.
 
 When several models share the tier, pick the one that fits this ticket and say why. Do not invent an id. Do not launch on the parent model unless that id is in the catalog and it is the model you chose. On a platform that cannot launch a specialist with a chosen model, stop and say so. Do not do the stage yourself.
 
-Skip design when the change has no UI, API, or data shape. The design approver must approve that skip before development. The human approver does not change when you pick a different agent or model.
+Skip design when the change has no UI, API, or data shape. Every role required for design must approve that skip before development. The human approvers do not change when you pick a different agent or model.
 
-Deployment is optional. Include it only when the ticket asks to ship or release the change. Otherwise the deployment approver logs an approved skip before `verified`. When it is in scope, choose the deployer agent and a model the same way. The deployer never runs a command before the deployment approver approves the deploy plan.
+Deployment is optional. Include it only when the ticket asks to ship or release the change. Otherwise every role required for deployment logs an approved skip before `verified`. When it is in scope, choose the deployer agent and a model the same way. The deployer never runs a command before every role required for deployment has approved the deploy plan.
 
 Launch the agent you chose. Pass the model you chose on that launch. Also pass the main ticket id, the stage sub-task id, that stage's file path, and a brief of what this stage must return. Do not do the stage yourself while the specialist runs. Do not launch on the parent model unless that is the model you chose.
 
@@ -110,11 +110,9 @@ Open the sub-task when the stage starts, before the specialist runs. Create it w
 
 The sub-task description is the stage file, replaced whenever the specialist returns and again when the stage is approved. Comments stay the conversation. Do not paste the conversation into the description.
 
-On a stage that has a single approver, post the approval comment on the sub-task, set that sub-task's state to `Done`, and only then move the main ticket. The main ticket gets one transition comment and its status changes to the next stage. A rejection comment stays on the open sub-task. Leave that sub-task open, and do not change the main ticket's status.
+Close a stage sub-task only when every role required for that stage has approved the current artifact. Post those approval comments on the sub-task, set its state to `Done`, and only then move the main ticket. The main ticket gets one transition comment and its status changes to the next stage. A rejection comment stays on the open sub-task. Leave that sub-task open, and do not change the main ticket's status.
 
-Planning is not a single approver. The spec moves on only when every profile you required has approved the current spec on the tracker.
-
-Deployment plan approval does not close the Deployment sub-task. Close it after the outcome approval. A deployment skip is one approval on that sub-task, then close it, and set the main ticket to `Monitoring` instead of `Deployment`.
+Deployment plan approval does not close the Deployment sub-task. A plan approval does not count as the outcome approval. Close it after every required role has approved the outcome. A deployment skip closes it once every required role has approved the skip, and the main ticket goes to `Monitoring` instead of `Deployment`.
 
 The profile roster and `Stage: verified` stay on the parent. Post `Stage: verified` only after the last required sub-task is `Done`, and in that step set the main ticket to `Monitoring`.
 
@@ -130,7 +128,7 @@ The main ticket belongs to the PM. Each stage sub-task belongs to the person con
 
 Set the assignee when you create the ticket. Prefer the profile's `userId`, then `email`, then `name`. On Linear, pass that value as `assignee` on `save_issue`. On Jira or Trello, use the connected server's assign field. Do not invent a person the server cannot resolve.
 
-Whenever you open or resume the main ticket or a stage sub-task, read its assignee. If it is empty, assign the role above. Leave an assignee who is already set. Several profiles may have to approve the spec. The Planning sub-task still has one assignee, the PM.
+Whenever you open or resume the main ticket or a stage sub-task, read its assignee. If it is empty, assign the role above. Leave an assignee who is already set. Several profiles may have to approve a stage. The sub-task still has one assignee, the person configured for that stage.
 
 If the tracker cannot set an assignee, say so and stop. Do not continue with the ticket left unassigned.
 
@@ -138,30 +136,36 @@ If the tracker cannot set an assignee, say so and stop. Do not continue with the
 
 After a specialist returns, post a ready comment on the stage sub-task, then stop. Do not start the next stage.
 
-For the spec, decide which profiles must approve it. Choose from the saved roster, and say why each one is required. The PM is always required. Add the Designer when the spec locks a UI, API, or data shape. Add the Developer when it locks modules, runtimes, or implementation constraints. Add QA when the acceptance criteria need a test judgment. Add DevOps when it locks deploy, edge, hosting, or traffic. Name that set on the Planning sub-task and store it as `requiredApprovers` on the ticket file.
+For every stage, decide which profiles must approve that stage's artifact. Choose from the saved roster, and say why each one is required. The stage's own role is always required: PM for planning, Designer for design, Developer for development, QA for testing, and DevOps for deployment. Add another role only when that artifact needs their judgment:
+
+- PM, beyond planning, when the artifact changes the promised outcome or waives something the spec required.
+- Designer when it locks or changes a UI, API, or data shape.
+- Developer when it locks or changes modules, runtimes, or implementation constraints.
+- QA when acceptance criteria, a waiver, or a test judgment is part of the decision.
+- DevOps when it locks or changes deploy, edge, hosting, or traffic.
+
+Name that set on the stage sub-task and store it on the ticket file under `requiredApprovers.<stage>`. An older ticket that stores `requiredApprovers` as an array means the planning set.
 
 ```
 Required approvals
-- PM, <name> — owns the outcome
-- DevOps, <name> — spec locks edge runtime and webhook receivers
+- Designer, <name> — owns this design
+- Developer, <name> — design locks the host webhook contract
 ```
 
-A stage other than planning keeps the one profile already assigned to that stage.
-
 ```
-Stage: planning
+Stage: design
 Status: awaiting approval
 Agent: <agent you chose>
 Model: <model you chose>
 Why: <why this agent and model for this ticket>
-Approvers: <required profiles, or the single profile for this stage>
+Approvers: <required profiles>
 Summary: ...
-Status: Planning
+Status: Designing
 ```
 
 Ask for approved or rejected. Do not ask the user to reply with their name.
 
-Read the stage sub-task comments on the tracker before you decide the stage is complete. A profile counts only when that role has an `Approval: approved` comment on the current spec. Chat is not enough until you log it on the sub-task. A local note in `active.json` does not replace the tracker.
+Read the stage sub-task comments on the tracker before you decide the stage is complete. A profile counts only when that role has an `Approval: approved` comment on the current artifact. Chat is not enough until you log it on the sub-task. A local note in `active.json` does not replace the tracker.
 
 Identify the person with the tracker before you log the decision.
 
@@ -172,16 +176,16 @@ The decision counts for every required role whose `userId` or `email` is that us
 
 "Approved" or "rejected" is enough once the user matches. If they say what must change, log `Approval: rejected` with those gaps and rewrite. If the tool fails, or the user matches no required role, stop. Do not accept a name typed in chat instead.
 
-On a real decision, post that profile's comment before you do anything else. Use the current local time in ISO-8601. If the comment fails, do not advance. Then read the sub-task again. For the spec, move only when every required profile has approved after the latest rejection. One missing profile keeps Planning open. A rejection from any required profile clears the set: earlier approvals do not carry over to the rewritten spec.
+On a real decision, post that profile's comment before you do anything else. Use the current local time in ISO-8601. If the comment fails, do not advance. Then read the sub-task again. Move only when every role required for this stage has approved the current artifact after the latest rejection. One missing role keeps the stage open. A rejection from any required role clears that stage's set: earlier approvals do not carry over to the rewritten artifact. Approvals from an earlier stage do not count here.
 
 ```
 Approval: approved
-Stage: planning
+Stage: design
 Approver: <user.name from the tracker>
-Roles: PM, Designer
+Roles: Designer, Developer
 Identity: <platform> <userId>
 At: 2026-12-01T17:10:00+05:30
-Artifact: docs/sdlc/TEAM-1/planning.md
+Artifact: docs/sdlc/TEAM-1/design.md
 Note: <short note, or "none">
 Status: <next stage status>
 ```
@@ -200,10 +204,10 @@ Append each decision to `active.json` `approvals`.
 2. Before creating the new master ticket, confirm the saved platform, project, and roster with the user. Then create it, assign it to the PM, and write both `active.json` and `tickets/<id>.json`. Update both whenever that ticket changes. If the parent or a stage sub-task has no assignee, set the one from the roster. Do not replace an assignee who is already set.
 3. Log the confirmed roster on the parent. Leave the parent status at `Todo`. No planning before that comment exists.
 4. Open the Planning sub-task, set the parent status to `Planning`, then delegate planning. Decide which profiles must approve the spec, and log that set on the sub-task. Read the tracker for their approvals. Close Planning and move the parent only when every required profile has approved the current spec.
-5. If design is in scope, open the Designing sub-task, set the parent to `Designing`, and delegate design. On approval, close it. If design is skipped, approve that skip on the Designing sub-task, close it, and set the parent to `Development`.
-6. Open the Development sub-task, set the parent to `Development`, and delegate development. On approval, close it.
-7. Open the QA-Testing sub-task, set the parent to `QA-Testing`, and delegate testing. Approve it only after the tester reports every criterion met or the user explicitly waives one. Otherwise the rejection stays on this sub-task and the parent stays at `QA-Testing`. On approval, close it.
-8. Deployment, optional. If it is in scope, open the Deployment sub-task, set the parent to `Deployment`, and delegate the plan. Plan approval does not close it. The deployer runs only after that approval. A failed check or rollback is a rejection on this sub-task. Close it only after the outcome approval. If deployment is out of scope, log the skip on the Deployment sub-task, close it, and do not leave the parent at `Deployment`.
+5. If design is in scope, open the Designing sub-task, set the parent to `Designing`, and delegate design. Decide which profiles must approve the design. Close it only when every one of them has approved. If design is skipped, that skip needs the same set, then close it and set the parent to `Development`.
+6. Open the Development sub-task, set the parent to `Development`, and delegate development. Decide which profiles must approve the implementation. Close it only when every one of them has approved.
+7. Open the QA-Testing sub-task, set the parent to `QA-Testing`, and delegate testing. Decide which profiles must approve the report. Approve it only after the tester reports every criterion met or a required approver explicitly waives one. Otherwise the rejection stays on this sub-task and the parent stays at `QA-Testing`. Close it only when every required profile has approved.
+8. Deployment, optional. If it is in scope, open the Deployment sub-task, set the parent to `Deployment`, and delegate the plan. Decide which profiles must approve it. Plan approval does not close it. The deployer runs only after every required role has approved the plan. A failed check or rollback is a rejection on this sub-task. Close it only after every required role has approved the outcome. If deployment is out of scope, log the skip on the Deployment sub-task and close it only after every required role has approved that skip. Do not leave the parent at `Deployment`.
 9. Post `Stage: verified` on the parent only after the QA-Testing sub-task is `Done` and the Deployment sub-task is `Done`. In that same step, set the parent status to `Monitoring`.
 
 ## Tracker
@@ -242,7 +246,11 @@ If the chosen platform has no connected tool, stop and tell the user to connect 
     "design": { "id": "TEAM-3", "url": "https://linear.app/...", "state": "in progress" }
   },
   "assignments": [],
-  "approvals": []
+  "approvals": [],
+  "requiredApprovers": {
+    "planning": ["PM", "Developer"],
+    "design": ["Designer", "Developer"]
+  }
 }
 ```
 
@@ -267,6 +275,6 @@ Record the path in `specs`. An older `docs/sdlc/<id>.md` is the planning file fo
 - `Stage: opened` — parent description. Parent status: `Todo`.
 - `Stage: profiles` — parent comment. Parent status stays `Todo`.
 - Ready comments, agent choice, and `Approval: rejected` — on the open stage sub-task. The parent status stays on that stage.
-- `Approval: approved` — on the stage sub-task, then set that sub-task to `Done`, then set the parent status to the next stage.
+- `Approval: approved` — on the stage sub-task. Set that sub-task to `Done` and the parent status to the next stage only after every required role has approved.
 - `Stage: deployment` — on the Deployment sub-task. Close it only after the outcome approval, or after the approved skip.
 - `Stage: verified` — parent comment after the last required sub-task is `Done`. Parent status: `Monitoring`.

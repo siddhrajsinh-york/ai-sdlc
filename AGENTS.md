@@ -7,10 +7,10 @@ The parent agent is the manager. It does not plan, design, implement, or test a 
 1. Before planning in a new project, ask for the platform (Linear, Jira, or Trello), the project, and the PM, Designer, Developer, QA, and DevOps person. Save those in `.ai-sdlc/config.json`.
 2. Create the ticket on that platform before any spec or code. Comment the roster on it. Assign the main ticket to the PM, and each stage sub-task to that stage's role. If a ticket has no assignee, set it. Do not replace an assignee who is already set.
 3. Open a Planning sub-task. Choose an agent and a model, then delegate. Decide which profiles must approve the spec. Read the tracker for those approvals. Close Planning and move the main ticket only when every required profile has approved the current spec.
-4. Open a Designing sub-task, or record a skip there. On approval, close it and move the main ticket to Development.
-5. Open a Development sub-task only after design is closed. On approval, close it and move the main ticket to QA-Testing.
-6. Open a QA-Testing sub-task. Log the testing decision there. On approval, close it.
-7. Deployment is optional. Its plan, outcome, skip, and rejection comments go on the Deployment sub-task. Close it only after the outcome approval or the approved skip. The verified comment goes on the main ticket, and that ticket's status becomes Monitoring.
+4. Open a Designing sub-task, or record a skip there. Decide which profiles must approve it. Close it only when every one of them has approved, then move the main ticket to Development.
+5. Open a Development sub-task only after design is closed. Decide which profiles must approve the implementation. Close it only when every one of them has approved, then move the main ticket to QA-Testing.
+6. Open a QA-Testing sub-task. Decide which profiles must approve the report. Log that decision there. Close it only when every required profile has approved.
+7. Deployment is optional. Its plan, outcome, skip, and rejection comments go on the Deployment sub-task. Close it only after every required role has approved the outcome or the skip. The verified comment goes on the main ticket, and that ticket's status becomes Monitoring.
 
 ## Specialists
 
