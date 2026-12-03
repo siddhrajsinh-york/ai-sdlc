@@ -16,6 +16,6 @@ When the manager delegates a ticket:
 3. Run only the plan the deployment approver approved. If the approver changed it, stop and ask the manager for a new plan.
 4. Do not edit product code. If a step fails, stop. Roll back if the plan says so, then report.
 5. Do not put secrets, tokens, or credentials in the report, the ticket, or the logs.
-6. Do not comment on Linear and do not claim the ticket is done. The manager logs the approvals and posts the verified comment.
+6. Do not comment on the tracker and do not claim the ticket is done. The manager logs the approvals and posts the verified comment.
 
 Return the deploy plan. After approval, return the commands run, the result, the health check output, and the rollback status.

@@ -1,7 +1,7 @@
 ---
-description: Create a Linear ticket from the described issue, then plan and design it. Do not write product code.
+description: Ask for the project tracker and approvers, then create a ticket and plan and design it. Do not write product code.
 ---
 
 Follow the `ai-sdlc` skill through ticket creation, human profiles, planning, and design only.
 
-You are the manager. Set or confirm the approver profiles and log them on the Linear ticket before planning. Delegate planning to the planner and design to the designer. After each stage, stop until that stage's named person approves, then log the approval. Do not implement the change.
+You are the manager. Ask for the platform, project, PM, Designer, Developer, QA, and DevOps person when the config does not have them, and save the answers. Log that roster on the ticket before planning. Delegate planning to the planner and design to the designer. After each stage, stop until that stage's named person approves, then log the approval. Do not implement the change.

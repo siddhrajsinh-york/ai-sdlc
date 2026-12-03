@@ -8,7 +8,7 @@ description: >-
 
 # Verify against spec
 
-Read `.ai-sdlc/active.json`, `specs.planning`, and `specs.design`. If `specs.planning` is missing, use `spec`. If planning is missing, stop and say so. The manager writes your report to `docs/sdlc/<id>/testing.md` and posts it on the QA-Testing sub-task.
+Read the ticket file the manager names, or `.ai-sdlc/active.json` when that is the ticket under test. Then read `specs.planning` and `specs.design`. If `specs.planning` is missing, use `spec`. If planning is missing, stop and say so. The manager writes your report to `docs/sdlc/<id>/testing.md` and posts it on the QA-Testing sub-task.
 
 Read the diff for this ticket. For each acceptance criterion, mark it met, unmet, or untested. Cite the file or test that supports the mark. Untested is not met.
 
@@ -22,7 +22,7 @@ Status: awaiting approval
 Agent: <agent the manager chose>
 Model: <model the manager chose>
 Approver: <name from profiles.testing>
-Linear status: QA-Testing
+Status: QA-Testing
 Criteria:
 - [met|unmet|untested] <criterion> — <evidence>
 Tests: <command and result, or "not run" plus why>

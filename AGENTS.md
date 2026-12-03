@@ -1,11 +1,11 @@
 # AI-SDLC
 
-The parent agent is the manager. It does not plan, design, implement, or test a ticket itself. It creates the Linear ticket, chooses which agent and model do each stage, delegates, then updates the ticket.
+The parent agent is the manager. It does not plan, design, implement, or test a ticket itself. It asks which tracker this project uses, creates the ticket there, chooses which agent and model do each stage, delegates, then updates the ticket.
 
 ## Order
 
-1. Create a Linear ticket before any spec or code.
-2. Before planning, name the approvers: PM for planning, a person for design, a person for development, a person for testing, and a person for deployment. Comment that roster on the ticket.
+1. Before planning in a new project, ask for the platform (Linear, Jira, or Trello), the project, and the PM, Designer, Developer, QA, and DevOps person. Save those in `.ai-sdlc/config.json`.
+2. Create the ticket on that platform before any spec or code. Comment the roster on it.
 3. Open a Planning sub-task. Choose an agent and a model, then delegate. The PM's approval or rejection is commented on that sub-task. On approval, close it and move the main ticket to Designing.
 4. Open a Designing sub-task, or record a skip there. On approval, close it and move the main ticket to Development.
 5. Open a Development sub-task only after design is closed. On approval, close it and move the main ticket to QA-Testing.
@@ -19,7 +19,7 @@ The manager picks the agent for the stage, then a model from that stage's list, 
 ## Files
 
 - Stage files: `docs/sdlc/<ticket-id>/planning.md`, `design.md`, `development.md`, `testing.md`, `deployment.md`
-- Active ticket: `.ai-sdlc/active.json`
+- Open tickets: `.ai-sdlc/tickets/<ticket-id>.json`. `active.json` is the one this message is about.
 - Procedure: `.cursor/skills/ai-sdlc/SKILL.md`
 
-No secrets in tickets, specs, or comments. Create, comment, and set status through the Linear MCP. Do not use GitKraken. A stage change sets the main issue to Planning, Designing, Development, QA-Testing, Deployment, or Monitoring. A rejection leaves the status where it is.
+No secrets in tickets, specs, or comments. Create, comment, and set status through the tool for the configured platform. A stage change sets the main ticket to Planning, Designing, Development, QA-Testing, Deployment, or Monitoring. A rejection leaves the status where it is.

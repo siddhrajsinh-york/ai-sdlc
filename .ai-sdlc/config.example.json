@@ -1,11 +1,12 @@
 {
-  "team": "TEAM_KEY",
+  "platform": "",
+  "project": "",
   "labels": [],
   "profiles": {
     "planning": { "role": "PM", "name": "" },
     "design": { "role": "Designer", "name": "" },
     "development": { "role": "Developer", "name": "" },
-    "testing": { "role": "Tester", "name": "" },
-    "deployment": { "role": "Release", "name": "" }
+    "testing": { "role": "QA", "name": "" },
+    "deployment": { "role": "DevOps", "name": "" }
   }
 }

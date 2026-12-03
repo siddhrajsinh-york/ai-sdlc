@@ -2,9 +2,9 @@
 name: ai-sdlc
 description: >-
   Run the AI-SDLC loop. Use when the user describes a bug, feature, or change,
-  asks for a Linear ticket, or says to plan, design, implement, or test tracked
-  work. The parent agent is the manager: it creates the ticket, records human
-  approvers, delegates each stage, and logs every approval on Linear. It does
+  asks for a ticket, or says to plan, design, implement, or test tracked work.
+  The parent agent is the manager: it asks for the tracker and the approvers,
+  creates the ticket, delegates each stage, and logs every approval. It does
   not do those stages itself.
 ---
 
@@ -12,36 +12,38 @@ description: >-
 
 You are the manager. Specialists do the stage work. A named human approves each stage. You own the ticket, the assignment, and the approval log.
 
-## Config
+## Prerequisites, before planning
 
-Read `.ai-sdlc/config.json`. If it is missing, or `team` is still `TEAM_KEY`, tell the user to copy `.ai-sdlc/config.example.json` and set `team`. Stop. Do not invent a team key.
+The tracker is whatever this project configured. Do not assume Linear.
 
-`profiles` names the human approver for each stage:
+Read `.ai-sdlc/config.json`. Before the first planning pass in a project, these must be set: `platform`, `project`, and a name for the PM, Designer, Developer, QA, and DevOps person. An older config may call `project` `team`, QA `Tester`, and DevOps `Release`. Treat those as the same fields.
 
-- planning: PM
-- design: designer
-- development: developer
-- testing: tester
-- deployment: release approver (names the person who approves the deploy plan and its outcome, or logs a skip)
+If the file is missing, or any of those values is empty, stop and ask. Do not invent them, and do not open a ticket yet.
 
-## Human profiles, before planning
+Ask for:
 
-Do not delegate planning until every profile name is set and the roster is on the Linear ticket.
+- Platform: Linear, Jira, or Trello
+- Project: the Linear team, the Jira project key, or the Trello board
+- PM, for planning
+- Designer, for design
+- Developer, for development
+- QA, for testing
+- DevOps, for deployment
 
-If any `profiles` name is empty, ask for all five: the PM responsible for planning, the person responsible for design, the person responsible for development, the person responsible for testing, and the person responsible for deployment. Write those names into `config.json`. Leave `team` and `labels` unchanged.
+Write the answers into `config.json`. Leave `labels` unchanged. Show the saved values and ask the user to confirm them once. On a later ticket, show the saved roster and ask only if they want to change it.
 
-If the names are already set, show them and ask the user to confirm this ticket uses them. On a change, update `config.json`.
-
-Copy the confirmed profiles onto `active.json`. Post this comment on the main ticket, then start planning:
+Copy the confirmed profiles onto the ticket file. Post this comment on the main ticket, then start planning:
 
 ```
 Stage: profiles
-Planning PM: <name>
-Design: <name>
-Development: <name>
-Testing: <name>
-Deployment: <name>
-Linear status: Todo
+Platform: <platform>
+Project: <project>
+PM: <name>
+Designer: <name>
+Developer: <name>
+QA: <name>
+DevOps: <name>
+Status: Todo
 ```
 
 ## Choose who picks up the stage
@@ -97,7 +99,7 @@ Model: <model you chose>
 Why: <why this agent and model for this ticket>
 Approver: <name> (<role>)
 Summary: ...
-Linear status: Planning
+Status: Planning
 ```
 
 Accept an approval only when the user names the profile owner for that stage. A bare "approved" or "go" is not an approval. A different person's name is not an approval. Ask again and do not log it.
@@ -112,7 +114,7 @@ Role: PM
 At: 2026-12-01T17:10:00+05:30
 Artifact: docs/sdlc/TEAM-1/planning.md
 Note: <short note, or "none">
-Linear status: <next stage status>
+Status: <next stage status>
 ```
 
 A rejection keeps the current status. Set the next status only when the parent actually moves to the next stage.
@@ -123,8 +125,8 @@ Append each decision to `active.json` `approvals`.
 
 ## Loop
 
-1. If `.ai-sdlc/active.json` exists and the user is continuing that issue, resume at `stage`. If they clearly describe a different issue while one is unfinished, say so and ask which ticket to continue. Do not open a second ticket in silence.
-2. No ticket yet: create one, then write `active.json`.
+1. More than one ticket may be open. Each ticket has its own file, `.ai-sdlc/tickets/<id>.json`, with the same fields as `active.json`. `active.json` is only the ticket this message is about. If the user names an id, or the message clearly continues one open ticket, read that ticket file, copy it to `active.json`, and resume at its `stage`. If a new issue is clearly a different piece of work, save the current `active.json` into `tickets/<id>.json` first, then open the new ticket. Leave the others open. Ask which ticket only when the message could apply to more than one.
+2. No ticket yet: create one, then write both `active.json` and `tickets/<id>.json`. Update both whenever that ticket changes.
 3. Set or confirm profiles. Log the roster on the parent. Leave the parent status at `Todo`. No planning before that comment exists.
 4. Open the Planning sub-task, set the parent status to `Planning`, then delegate planning. The PM's rejection or approval goes on that sub-task. On approval, close it and set the parent to the next stage.
 5. If design is in scope, open the Designing sub-task, set the parent to `Designing`, and delegate design. On approval, close it. If design is skipped, approve that skip on the Designing sub-task, close it, and set the parent to `Development`.
@@ -133,35 +135,18 @@ Append each decision to `active.json` `approvals`.
 8. Deployment, optional. If it is in scope, open the Deployment sub-task, set the parent to `Deployment`, and delegate the plan. Plan approval does not close it. The deployer runs only after that approval. A failed check or rollback is a rejection on this sub-task. Close it only after the outcome approval. If deployment is out of scope, log the skip on the Deployment sub-task, close it, and do not leave the parent at `Deployment`.
 9. Post `Stage: verified` on the parent only after the QA-Testing sub-task is `Done` and the Deployment sub-task is `Done`. In that same step, set the parent status to `Monitoring`.
 
-## Linear
+## Tracker
 
-Use the Linear MCP (`plugin-linear-linear`). Do not use GitKraken.
+Read `platform` from config and use that product. Do not switch products mid-ticket.
 
-Before creating, call `list_issues` for this team and skip create when a matching open issue already exists.
+Create the main ticket before a spec or any code. Skip create when an open ticket already matches this request. Title is the outcome. Description is the problem, draft acceptance criteria, constraints, and out of scope. No secrets. Stage comments go on the stage sub-task. The roster, a parent transition, and `Stage: verified` go on the main ticket. Store every id and URL. Do not guess an id.
 
-Create with `save_issue`:
+When the stage changes, set the main ticket status to that stage name: `Todo`, then `Planning`, `Designing`, `Development`, `QA-Testing`, `Deployment`, and `Monitoring`. Close a finished stage sub-task as `Done`. A rejection does not change the parent status. If the tracker has no status by that name, say so and stop. Do not invent a substitute.
 
-- `team`: `team` from config
-- `title`: short outcome
-- `description`: problem, draft acceptance criteria, constraints, out of scope. No secrets. Include `Stage: opened` and `Linear status: Todo`.
-- `labels`: config `labels` when the list is non-empty
-- `state`: `Todo`
+- `linear`: use the Linear connection the user has. When that connection is the Linear MCP, create and update with `save_issue`, comment with `save_comment`, and set `parentId` for a sub-task. `team` is `project`, or the older `team` field. If a call is unauthenticated, call `mcp_auth` for that connection and retry once.
+- `jira` and `trello`: do not pick a client for the user. Ask them to connect their own server, such as an Atlassian MCP, and then use the tools that server exposes. Create, comment, set status, and open a child ticket when those tools can do it.
 
-Comment with `save_comment`. For a stage log, `issueId` is the stage sub-task id. For the roster, a parent transition, and `Stage: verified`, `issueId` is the main ticket id. Store every id and URL. Do not guess a new one.
-
-Set the parent status with `save_issue` and `state` when the stage changes. Close a sub-task by setting its `state` to `Done`. Use these parent names exactly:
-
-- opened and profiles: `Todo`
-- planning: `Planning`
-- design: `Designing`
-- development: `Development`
-- testing: `QA-Testing`
-- deployment: `Deployment`
-- verified: `Monitoring`
-
-A rejection does not change `state`. Do not use `In Progress`. `Done` is not a stage status. Call `list_issue_statuses` only when one of these names is missing, and then stop instead of inventing a substitute.
-
-If a Linear call fails because the MCP is not authenticated, call `mcp_auth` for `plugin-linear-linear` and retry that call once. If it still fails, stop and tell the user. Do not invent a ticket id. Do not fall back to GitKraken.
+If the chosen platform has no connected tool, stop and tell the user to connect one. Do not invent a ticket id, and do not substitute a different product.
 
 ## active.json
 

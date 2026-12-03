@@ -1,5 +1,6 @@
 .ai-sdlc/config.json
 .ai-sdlc/active.json
+.ai-sdlc/tickets/
 node_modules/
 dist/
 *.tgz

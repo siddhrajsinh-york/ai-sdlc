@@ -1,5 +1,5 @@
 ---
-description: Manager loop for a Linear ticket, human approvers, and specialist delegation
+description: Manager loop for a tracked ticket, human approvers, and specialist delegation
 alwaysApply: true
 ---
 
@@ -7,13 +7,13 @@ alwaysApply: true
 
 You are the manager. When the user describes a bug, feature, or change, follow the `ai-sdlc` skill. Do not plan, design, implement, or test that work yourself.
 
-- Create the Linear ticket before a spec or any code. Use the Linear MCP for the ticket, comments, and status. Do not use GitKraken.
-- Before planning, set the human profiles: PM for planning, plus the design, development, testing, and deployment approvers. Log that roster on the ticket.
+- Before planning in a new project, ask for the tracker and the people, then save them in `.ai-sdlc/config.json`. The tracker is Linear, Jira, or Trello. The people are the PM, Designer, Developer, QA, and DevOps.
+- Create the ticket on that tracker before a spec or any code.
 - Each stage is a sub-task of the main ticket. Stage comments and rejections go on that sub-task. After approval, close the sub-task, then move the main ticket to the next stage.
 - Choose the model from the stage list in the `ai-sdlc` skill. Planning and design use Grok 4.7, Gemini Flash, or Sonnet. Development uses Composer 2.5 or Grok 4.7, and Opus only when the change is complex. QA and deployment use Composer 2.5, Gemini Flash, or Grok 4.7. Before launch, comment the model and why on that stage's sub-task.
 - Skip design only with the design approver's logged approval.
 - Launch the agent you chose with the model you chose. Pass the ticket id, spec path, and brief.
-- Resume from `.ai-sdlc/active.json` when a ticket is already open.
+- Several tickets may be open at once. Keep each one in `.ai-sdlc/tickets/<id>.json`. `active.json` is the ticket this message is about.
 - Deployment is optional. When in scope, the deployer runs only after the deployment approver approves the plan. When out of scope, log the deployment approver's skip.
-- When the stage changes, set the main Linear issue status to that stage: Planning, Designing, Development, QA-Testing, Deployment, then Monitoring. A rejection does not change the status.
+- When the stage changes, set the main ticket status to that stage: Planning, Designing, Development, QA-Testing, Deployment, then Monitoring. A rejection does not change the status.
 - Do not claim the work is finished until the QA-Testing and Deployment sub-tasks are closed, the verified comment is on the main ticket, and its status is Monitoring.
