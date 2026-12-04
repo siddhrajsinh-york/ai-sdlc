@@ -114,7 +114,17 @@ Also store `agent`, `model`, and `reason` in `active.json` `assignments`.
 
 When several models share the tier, pick the one that fits this ticket and say why. Do not invent an id. Do not launch on the parent model unless that id is in the catalog and it is the model you chose. On a platform that cannot launch a specialist with a chosen model, stop and say so. Do not do the stage yourself.
 
-Skip design when the change has no UI, API, or data shape. Every role required for design must approve that skip before development. The human approvers do not change when you pick a different agent or model.
+The human approvers do not change when you pick a different agent or model.
+
+## Designing
+
+Designing is three gates on the Designing sub-task. The parent stays `Designing` until the last gate is approved. Do not open Development before that. A rejection clears only the gate it names. An earlier gate's approval stays.
+
+1. UI/UX. Run this gate only when the ticket changes a user interface: a screen, a component, or an interaction. A backend or API change does not get a UI design. Record `Gate: ui` as not applicable and the reason on the Designing sub-task, then start the API gate. Do not install the UI skill, do not ask for a design tool, and do not stop for a UI approval. When the ticket does change a UI, install `ui-ux-pro-max` if it is missing: `npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max`. The designer follows that skill. Then check for a connected design tool that can create the screens, such as Figma or Penpot. If none is connected, stop and ask the user to connect one. Do not draw the UI as a substitute. Save the connected tool in `config.json` as `designTool`. Ask only when it is empty. The designer creates the screens in that tool and records the file or frame links in `docs/sdlc/<id>/design.md`. Stop for approval. The approval comment names `Gate: ui`.
+2. API. Start after the UI gate is approved, or immediately when UI is not applicable. Record the endpoints, payloads, and errors in the same design file when the ticket changes an API or data contract. Stop for approval. The approval comment names `Gate: api`. When the ticket does not change an API or data contract, record `Gate: api` as not applicable and the reason, and do not stop for an API approval.
+3. Development plan. Start after the API gate is approved, or immediately when API is not applicable. Record the file order, tests, and what must not change in the same design file. Stop for approval. The approval comment names `Gate: development-plan`.
+
+Skip the whole Designing stage only when there is no UI change, no API or data-contract change, and no development plan to approve. That skip still has to be approved before development. A UI or API gate that is not applicable is not that skip, and it does not need its own approval. Close the Designing sub-task only after `Gate: development-plan` is approved, then set the parent to `Development`.
 
 Deployment is optional. Include it only when the ticket asks to ship or release the change. Otherwise every role required for deployment logs an approved skip before `verified`. When it is in scope, choose the deployer agent and a model the same way. The deployer never runs a command before every role required for deployment has approved the deploy plan.
 
@@ -222,8 +232,8 @@ Append each decision to `active.json` `approvals`.
 2. Before creating the new master ticket, show the default roster and let them name different people for this ticket. Do not ask again for the platform, the team or board, or the ticket project. Store those people on the ticket. File that master ticket in `ticketProject`. Then create it, assign it to this ticket's PM, and write both `active.json` and `tickets/<id>.json`. Update both whenever that ticket changes. If the parent or a stage sub-task has no assignee, set this ticket's person for that role. Do not replace an assignee who is already set. If the master ticket or a stage sub-task has no project, set `ticketProject`.
 3. Log the confirmed roster on the parent. Leave the parent status at `Todo`. No planning before that comment exists.
 4. Open the Planning sub-task, set the parent status to `Planning`, then delegate planning. Decide which profiles must approve the spec, and log that set on the sub-task. Read the tracker for their approvals. Close Planning and move the parent only when every required profile has approved the current spec.
-5. If design is in scope, open the Designing sub-task, set the parent to `Designing`, and delegate design. Decide which profiles must approve the design. Close it only when every one of them has approved. If design is skipped, that skip needs the same set, then close it and set the parent to `Development`.
-6. Open the Development sub-task, set the parent to `Development`, and delegate development. Decide which profiles must approve the implementation. Close it only when every one of them has approved.
+5. If design is in scope, open the Designing sub-task and set the parent to `Designing`. Run the UI gate only when the ticket changes a user interface. Otherwise record it as not applicable and do not ask for a design tool. Then run the API gate when the ticket changes an API or data contract. Then run the development-plan gate. Decide which profiles must approve each gate that runs. Close Designing only after the development-plan gate is approved, then set the parent to `Development`. If the whole stage is skipped, that skip needs the same approval, then close it and set the parent to `Development`.
+6. Open the Development sub-task only after the development-plan gate is approved. Set the parent to `Development` and delegate development. Decide which profiles must approve the implementation. Close it only when every one of them has approved.
 7. Open the QA-Testing sub-task, set the parent to `QA-Testing`, and delegate testing. Decide which profiles must approve the report. Approve it only after the tester reports every criterion met or a required approver explicitly waives one. Otherwise the rejection stays on this sub-task and the parent stays at `QA-Testing`. Close it only when every required profile has approved.
 8. Deployment, optional. If it is in scope, open the Deployment sub-task, set the parent to `Deployment`, and delegate the plan. Decide which profiles must approve it. Plan approval does not close it. The deployer runs only after every required role has approved the plan. A failed check or rollback is a rejection on this sub-task. Close it only after every required role has approved the outcome. If deployment is out of scope, log the skip on the Deployment sub-task and close it only after every required role has approved that skip. Do not leave the parent at `Deployment`.
 9. Post `Stage: verified` on the parent only after the QA-Testing sub-task is `Done` and the Deployment sub-task is `Done`. In that same step, set the parent status to `Monitoring`.
@@ -281,7 +291,7 @@ An assignment entry is `stage`, `agent`, `model`, and `reason`. An approval entr
 Each stage has one file. A stage reads earlier files and writes only its own.
 
 - `docs/sdlc/<id>/planning.md` — Problem, Constraints, Out of scope, Acceptance criteria, Task list, Risks.
-- `docs/sdlc/<id>/design.md` — interfaces, states, API or data shape, edge cases.
+- `docs/sdlc/<id>/design.md` — UI links from the design tool, then the API, then the development plan.
 - `docs/sdlc/<id>/development.md` — files changed, tests added, anything left unfinished.
 - `docs/sdlc/<id>/testing.md` — criteria marked met, unmet, or untested, tests run, residual risk.
 - `docs/sdlc/<id>/deployment.md` — deploy plan, then the outcome.
