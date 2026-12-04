@@ -11,7 +11,7 @@ Before planning, the manager asks for the platform (Linear, Jira, or Trello), th
 Install this workflow in another project with the skills CLI:
 
 ```bash
-npx skills add <owner>/ai-sdlc --skill ai-sdlc
+npx skills add siddhrajsinh-york/ai-sdlc
 ```
 
 From this repository, `npx skills add . --skill ai-sdlc` installs the same skill. The skill folder is `skills/ai-sdlc`.
