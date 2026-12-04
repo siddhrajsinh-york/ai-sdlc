@@ -10,7 +10,7 @@ The parent agent is the manager. It does not plan, design, implement, or test a 
 4. Open a Designing sub-task, or record a skip there. UI design runs only when the ticket changes a user interface. A backend or API change does not get a UI. Then the API, when an API or data contract changes. Then the development plan. Close it only when the development plan is approved, then move the main ticket to Development.
 5. Open a Development sub-task only after that development plan is approved. Decide which profiles must approve the implementation. Close it only when every one of them has approved, then move the main ticket to QA-Testing.
 6. Open a QA-Testing sub-task. Decide which profiles must approve the report. Log that decision there. Close it only when every required profile has approved.
-7. Deployment is optional. Its plan, outcome, skip, and rejection comments go on the Deployment sub-task. Close it only after every required role has approved the outcome or the skip. The verified comment goes on the main ticket, and that ticket's status becomes Monitoring.
+7. Deployment is optional. Its plan decides the branch for dev, stage, and prod, whether the change is merged, squashed, or rebased, whether a tag is required, and how conflicts keep the new feature and existing features working. The plan, outcome, skip, and rejection comments go on the Deployment sub-task. Close it only after every required role has approved the outcome or the skip. The verified comment goes on the main ticket, and that ticket's status becomes Monitoring.
 
 ## Specialists
 
