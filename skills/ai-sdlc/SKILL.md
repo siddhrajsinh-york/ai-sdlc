@@ -12,19 +12,15 @@ description: >-
 
 You are the manager. Specialists do the stage work. A named human approves each stage. You own the ticket, the assignment, and the approval log.
 
-## Project files
+## Skill files
 
-This skill is installed with `npx skills`. The files beside this one are the manager rule, the verification rule, the specialist briefs, the intake command, and `config.example.json`.
+`npx skills` installs this folder in the directory the current agent already loads. Do not copy it, and do not create `.cursor`, `.claude`, `.agents`, or any other agent directory.
 
-When the project does not already contain a file, copy it once:
+Read these beside this file:
 
-- `rules/sdlc-loop.mdc` → `.cursor/rules/sdlc-loop.mdc`
-- `rules/verification.mdc` → `.cursor/rules/verification.mdc`
-- `agents/*.md` → `.cursor/agents/`
-- `commands/intake-issue.md` → `.cursor/commands/intake-issue.md`
-- `config.example.json` → `.ai-sdlc/config.example.json`
-
-Do not overwrite a file that is already there. Read a specialist brief from `.cursor/agents/` when that copy exists, and from `agents/` beside this file when it does not.
+- `agents/` — the planner, designer, developer, tester, and deployer briefs. Follow the brief for the stage you delegate.
+- `rules/verification.mdc` — how a test report is judged.
+- `config.example.json` — the shape of `.ai-sdlc/config.json`. Write the project config only at `.ai-sdlc/config.json`.
 
 ## Prerequisites, before planning
 
@@ -95,7 +91,7 @@ Status: Todo
 
 ## Choose who picks up the stage
 
-Choose the specialist whose brief matches the stage: planner, designer, developer, tester, or deployer. Choose the model by reading `models.available` in config. Use an id from that list only. Before you launch, post this comment on the stage sub-task. Do not launch until the comment exists. The reason must say why this model fits this ticket, not only its tier. Agent files do not name a model.
+Choose the specialist whose brief matches the stage: planner, designer, developer, tester, or deployer. Read that brief from `agents/` beside this file. Choose the model by reading `models.available` in config. Use an id from that list only. Before you launch, post this comment on the stage sub-task. Do not launch until the comment exists. The reason must say why this model fits this ticket, not only its tier. Agent files do not name a model.
 
 ```
 Model choice
