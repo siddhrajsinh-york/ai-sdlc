@@ -132,7 +132,7 @@ The main ticket is the parent. Each stage is its own sub-task. The conversation 
 
 Open the sub-task when the stage starts, before the specialist runs. Create it on the configured tracker as a child of the main ticket. Title it `Planning`, `Designing`, `Development`, `QA-Testing`, or `Deployment`, set its state to that same status, file it in `ticketProject`, and assign this ticket's person for that stage. On Linear, do that with `save_issue`, `parentId`, and `assignee`. On Jira or Trello, use the connected server's child-ticket tool. Store its id and URL in `active.json` under `subtasks`. If this stage already has a sub-task, reuse it. Do not open the next stage's sub-task early.
 
-The sub-task description is the stage file, replaced whenever the specialist returns and again when the stage is approved. Comments stay the conversation. Do not paste the conversation into the description.
+The sub-task description is only the critical assumptions and decisions for that stage. Replace it when the specialist returns, and again when a rejection is rewritten. Comments stay the conversation. Do not paste the conversation, the stage file, or a task list into the description.
 
 Close a stage sub-task only when every role required for that stage has approved the current artifact. Post those approval comments on the sub-task, set its state to `Done`, and only then move the main ticket. The main ticket gets one transition comment and its status changes to the next stage. A rejection comment stays on the open sub-task. Leave that sub-task open, and do not change the main ticket's status.
 
@@ -158,7 +158,26 @@ If the tracker cannot set an assignee, say so and stop. Do not continue with the
 
 ## Approval gate
 
-After a specialist returns, post a ready comment on the stage sub-task, then stop. Do not start the next stage.
+After a specialist returns, publish the human summary, post a short ready comment on the stage sub-task, then stop. Do not start the next stage.
+
+## Human summary
+
+A person approves the decisions, not the working notes. The specialist still writes the full stage file. What you show the person is a short list.
+
+Each item is one assumption or one decision, in plain language, plus one example of its effect. The example says what a person using the product would see, or what the next stage will do differently because of that choice. Use as few items as the stage really needs. Leave out task lists, file lists, endpoints, and test logs.
+
+```
+- The host is told only after the payment is complete. For example, a payment that is still pending does not send a confirmation, so the host keeps showing "processing".
+- The confirmation goes to the address the host registered. For example, a host that registered `https://shop.example/paid` receives the call there, and nowhere else.
+```
+
+Put that list in three places, and nowhere else:
+
+- The stage sub-task description. This replaces the description. It is only this stage's list.
+- The main ticket description, under a heading with the stage name. Leave the problem, the acceptance criteria, and every other stage's list as they are. On Linear, change that part with `save_issue` `patch`. Do not resend the whole description.
+- Your reply to the user. Same list. Do not paste the stage file into the chat.
+
+Attach the full stage markdown to the stage sub-task. On Linear, call `prepare_attachment_upload` with the stage sub-task, the filename, content type `text/markdown`, and the file size. PUT the raw file to the returned upload URL with the returned headers, then call `create_attachment_from_upload` with the returned `assetUrl`. Do not put that URL in the description. A rewrite cannot edit the uploaded file. Delete the previous attachment for that stage, then upload the new file, and store the new attachment id on the ticket. On Jira or Trello, attach the file with the connected server's file tool. If that server has no file tool, say so. The local stage file remains the full artifact.
 
 For every stage, decide which profiles must approve that stage's artifact. Choose from this ticket's roster, and say why each one is required. The stage's own role is always required: PM for planning, Designer for design, Developer for development, QA for testing, and DevOps for deployment. Add another role only when that artifact needs their judgment:
 
@@ -183,7 +202,8 @@ Agent: <agent you chose>
 Model: <model you chose>
 Why: <why this agent and model for this ticket>
 Approvers: <required profiles>
-Summary: ...
+Decisions: on this sub-task's description
+Full write-up: <stage file> attached
 Status: Designing
 ```
 

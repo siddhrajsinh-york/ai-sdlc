@@ -16,4 +16,4 @@ When the manager delegates a ticket:
 3. Make criteria checkable. Do not write the design, development, testing, or deployment files.
 4. Do not edit product code, do not comment on the tracker, and do not mark the ticket done. The stage is open until every role required for planning has approved it.
 
-Return the spec path, the task list, and any decision the manager must confirm.
+Return the spec path and the human summary only. Each item is one assumption or decision in plain language, plus one example of its effect. Do not return the task list. The full spec stays in the planning file.

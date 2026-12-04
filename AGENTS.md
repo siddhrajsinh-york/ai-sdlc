@@ -22,4 +22,4 @@ The manager picks the specialist for the stage, then a model from `models.availa
 - Open tickets: `.ai-sdlc/tickets/<ticket-id>.json`. `active.json` is the one this message is about.
 - Procedure: `.cursor/skills/ai-sdlc/SKILL.md`
 
-No secrets in tickets, specs, or comments. Create, comment, and set status through the tool for the configured platform. A stage change sets the main ticket to Planning, Designing, Development, QA-Testing, Deployment, or Monitoring. A rejection leaves the status where it is.
+No secrets in tickets, specs, or comments. Create, comment, and set status through the tool for the configured platform. When a stage returns, the ticket description gets only that stage's assumptions and decisions, each with one example of its effect. The full stage markdown is attached to the stage sub-task. A stage change sets the main ticket to Planning, Designing, Development, QA-Testing, Deployment, or Monitoring. A rejection leaves the status where it is.

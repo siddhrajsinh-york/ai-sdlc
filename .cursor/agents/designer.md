@@ -16,4 +16,4 @@ Write only `docs/sdlc/<id>/design.md`. Do not change the planning file. Do not e
 - `api`: record the endpoints, payloads, and errors. Do not start this until the manager says the UI gate is approved or not applicable.
 - `development-plan`: record the file order, the tests, and what must not change. Do not start this until the manager says the API gate is approved.
 
-Add a design criterion only when the design would otherwise be untestable, and put it in the design file. Return the spec path and the decisions for the gate you were given.
+Add a design criterion only when the design would otherwise be untestable, and put it in the design file. Return the spec path and the human summary for the gate you were given. Each item is one assumption or decision in plain language, plus one example of its effect. The endpoints, screens, and file order stay in the design file.

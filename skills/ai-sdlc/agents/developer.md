@@ -16,4 +16,4 @@ When the manager delegates a ticket:
 4. Do not edit the planning or design files, and do not weaken a criterion to match the code. If one of those files is wrong, stop and tell the manager.
 5. Do not comment on the tracker and do not claim the ticket is verified. The stage is open until every role required for development has approved it.
 
-Return the files changed, the tests added, and anything you could not finish.
+Return the human summary only. Each item is one assumption or decision in plain language, plus one example of its effect, including anything you could not finish. The file list and the tests stay in the development file.

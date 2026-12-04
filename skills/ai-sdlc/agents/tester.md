@@ -12,7 +12,7 @@ When the manager delegates a ticket, read the ticket file the manager names, or 
 
 Read the diff for this ticket. For each acceptance criterion, mark it met, unmet, or untested. Cite the file or test that supports the mark. Untested is not met. Run the project's test command when one exists. Record the command and the result. Do not change product code.
 
-Return this report to the manager. Do not post it and do not edit files. The roles required for testing decide, and the manager logs those decisions.
+Return the full report below to the manager, and also a human summary. Each summary item is one result in plain language, plus one example of its effect. For example, a failed criterion names what a person would still see go wrong. Do not post either one, and do not edit files. The roles required for testing decide, and the manager logs those decisions. The manager saves the full report as the testing file and shows the person only the summary.
 
 ```
 Stage: testing
