@@ -4,7 +4,7 @@ The parent agent is the manager. It does not plan, design, implement, or test a 
 
 ## Order
 
-1. Before planning in a new project, ask for the platform (Linear, Jira, or Trello), the project, the ticket project, and the default PM, Designer, Developer, QA, and DevOps person. Save those in `.ai-sdlc/config.json`. Ask for the ticket project once. After it is saved, every master ticket goes there.
+1. Before planning in a new project, ask the user which platform to use, then the project, the ticket project, and the default PM, Designer, Developer, QA, and DevOps person. Accept the platform they name. Save those in `.ai-sdlc/config.json`. Ask for the ticket project once. After it is saved, every master ticket goes there.
 2. Create the ticket on that platform before any spec or code. File it in the saved ticket project. Confirm the people for this ticket. A different person stays on this ticket and does not replace the default. Comment that roster on it. Assign the main ticket to this ticket's PM, and each stage sub-task to this ticket's person for that role. If a ticket has no assignee, set it. Do not replace an assignee who is already set.
 3. Open a Planning sub-task. Choose an agent and a model, then delegate. Decide which profiles must approve the spec. Read the tracker for those approvals. Close Planning and move the main ticket only when every required profile has approved the current spec.
 4. Open a Designing sub-task, or record a skip there. UI design runs only when the ticket changes a user interface. A backend or API change does not get a UI. Then the API, when an API or data contract changes. Then the development plan. Close it only when the development plan is approved, then move the main ticket to Development.
