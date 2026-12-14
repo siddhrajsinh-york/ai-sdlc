@@ -26,7 +26,7 @@ Read these beside this file:
 
 The tracker is whatever this project configured. Do not assume Linear.
 
-Read `.ai-sdlc/config.json`. Before the first planning pass in a project, these must be set: `platform`, `project`, `ticketProject`, a name for the PM, Designer, Developer, QA, and DevOps person, and `models.available`. An older config may call `project` `team`, QA `Tester`, and DevOps `Release`. Treat those as the same fields. `project` is the Linear team, the Jira project key, or the Trello board. `ticketProject` is the project every master ticket is filed in.
+Read `.ai-sdlc/config.json`. Before the first planning pass in a project, these must be set: `platform`, `project`, `ticketProject`, a name for the PM, Designer, Developer, QA, and DevOps person, and `models.available`. An older config may call `project` `team`, QA `Tester`, and DevOps `Release`. Treat those as the same fields. `project` is the container the user names for that platform. `ticketProject` is where every master ticket is filed.
 
 If `platform`, `project` (or `team`), `ticketProject`, every profile name, and `models.available` are already set, use them while continuing an open ticket. Do not ask again on a later stage of that ticket. If `models.available` is missing or empty, fetch it before you choose a model.
 
@@ -38,9 +38,9 @@ If the file is missing, or a required value is empty, stop and ask for the empty
 
 Ask only for what is missing:
 
-- Platform: Linear, Jira, or Trello
-- Project: the Linear team, the Jira project key, or the Trello board
-- Ticket project: where every master ticket is filed. Ask only when `ticketProject` is empty. On Linear, list that team's projects. If there is one, save its name and id. If there are several, ask once which one. If there are none, stop and ask the user to name one. Do not create a project. On Jira, this is the project key; when `project` is already that key, save it. On Trello, this is the board; when `project` is already that board, save it. After `ticketProject` is saved, do not ask again.
+- Platform: ask the user which platform to use. Accept the name they give. Do not limit the answer to a fixed list. Linear, GitHub, Jira, and Trello are the ones with instructions below. Any other name is saved the same way, and the connected server for that product is used.
+- Project: the container for that platform. On Linear this is the team. On Jira it is the project key. On Trello it is the board. On GitHub it is `owner/repo`. On any other platform, ask the user what that container is called and save their answer.
+- Ticket project: where every master ticket is filed. Ask only when `ticketProject` is empty. On Linear, list that team's projects. If there is one, save its name and id. If there are several, ask once which one. If there are none, stop and ask the user to name one. Do not create a project. On Jira, this is the project key; when `project` is already that key, save it. On Trello, this is the board; when `project` is already that board, save it. On GitHub, this is that same repository. When `project` is already `owner/repo`, save it. Do not create a repository. On any other platform, ask the user once where master tickets are filed, then save that answer. After `ticketProject` is saved, do not ask again.
 - PM, for planning
 - Designer, for design
 - Developer, for development
@@ -72,7 +72,8 @@ Set `tier` in this order. `fast` when the id contains `composer`, `haiku`, `mini
 When this ticket's roster is confirmed, bind each of its profiles to a tracker user. Do not ask anyone to type their name later so an approval will count. Store `userId` and `email` on the ticket file.
 
 - Linear: call `whoami`. A profile matches the signed-in user when its name equals `user.name`, `user.displayName`, or `user.email`, ignoring case. If the saved name is only a label and the user just confirmed that label is this person, store `userId` and `email` from `whoami` on that profile. If the label is someone else, resolve them with `list_users` and store that user's id and email. If two users match, ask which one.
-- Jira or Trello: look up the connected server's current-user tool and its user lookup. Do not invent the tool name. Store the same `userId` and `email`. If that server has no current-user tool, stop. A typed name is not a substitute.
+- GitHub: call `get_me`. A profile matches the signed-in user when its name equals the login, the profile name, or the email, ignoring case. Store the login and the id. If the saved name is someone else, resolve them with `search_users` and store that login. If two users match, ask which one.
+- Any other platform: look up the connected server's current-user tool and its user lookup. Do not invent the tool name. Store the same `userId` and `email`. If that server has no current-user tool, stop. A typed name is not a substitute.
 
 Copy this ticket's profiles, including `userId` and `email`, onto the ticket file. Approvals, required roles, and assignees for this ticket come from that file. Post this comment on the main ticket, then start planning:
 
@@ -130,7 +131,7 @@ Launch the agent you chose. Pass the model you chose on that launch. Also pass t
 
 The main ticket is the parent. Each stage is its own sub-task. The conversation for a stage goes on that sub-task: agent choice, ready notes, rejections, and approvals. A planning rejection is a comment on the Planning sub-task. It does not go on the parent.
 
-Open the sub-task when the stage starts, before the specialist runs. Create it on the configured tracker as a child of the main ticket. Title it `Planning`, `Designing`, `Development`, `QA-Testing`, or `Deployment`, set its state to that same status, file it in `ticketProject`, and assign this ticket's person for that stage. On Linear, do that with `save_issue`, `parentId`, and `assignee`. On Jira or Trello, use the connected server's child-ticket tool. Store its id and URL in `active.json` under `subtasks`. If this stage already has a sub-task, reuse it. Do not open the next stage's sub-task early.
+Open the sub-task when the stage starts, before the specialist runs. Create it on the configured tracker as a child of the main ticket. Title it `Planning`, `Designing`, `Development`, `QA-Testing`, or `Deployment`, set its state to that same status, file it in `ticketProject`, and assign this ticket's person for that stage. On Linear, do that with `save_issue`, `parentId`, and `assignee`. On GitHub, create a sub-issue with `issue_write` method `create` and `parent_issue_number` set to the master issue number. On Jira or Trello, use the connected server's child-ticket tool. Store its id and URL in `active.json` under `subtasks`. If this stage already has a sub-task, reuse it. Do not open the next stage's sub-task early.
 
 The sub-task description is only the critical assumptions and decisions for that stage. Replace it when the specialist returns, and again when a rejection is rewritten. Comments stay the conversation. Do not paste the conversation, the stage file, or a task list into the description.
 
@@ -150,7 +151,7 @@ The main ticket belongs to this ticket's PM. Each stage sub-task belongs to this
 - QA-Testing → QA. An older config calls this Tester.
 - Deployment → DevOps. An older config calls this Release.
 
-Set the assignee when you create the ticket. Prefer the profile's `userId`, then `email`, then `name`. On Linear, pass that value as `assignee` on `save_issue`. On Jira or Trello, use the connected server's assign field. Do not invent a person the server cannot resolve.
+Set the assignee when you create the ticket. Prefer the profile's `userId`, then `email`, then `name`. On Linear, pass that value as `assignee` on `save_issue`. On GitHub, pass that person's login in `assignees` on `issue_write`. On Jira or Trello, use the connected server's assign field. Do not invent a person the server cannot resolve.
 
 Whenever you open or resume the main ticket or a stage sub-task, read its assignee. If it is empty, assign this ticket's person for that role. Leave an assignee who is already set. Several profiles may have to approve a stage. The sub-task still has one assignee, this ticket's person for that stage. If the user changes a person on an open ticket, update that ticket's profile and the open assignee for that role. Leave the default roster unchanged.
 
@@ -174,10 +175,10 @@ Each item is one assumption or one decision, in plain language, plus one example
 Put that list in three places, and nowhere else:
 
 - The stage sub-task description. This replaces the description. It is only this stage's list.
-- The main ticket description, under a heading with the stage name. Leave the problem, the acceptance criteria, and every other stage's list as they are. On Linear, change that part with `save_issue` `patch`. Do not resend the whole description.
+- The main ticket description, under a heading with the stage name. Leave the problem, the acceptance criteria, and every other stage's list as they are. On Linear, change that part with `save_issue` `patch`. Do not resend the whole description. On GitHub, read the issue body, then send it back with `issue_write` method `update` so only that stage's list changes.
 - Your reply to the user. Same list. Do not paste the stage file into the chat.
 
-Attach the full stage markdown to the stage sub-task. On Linear, call `prepare_attachment_upload` with the stage sub-task, the filename, content type `text/markdown`, and the file size. PUT the raw file to the returned upload URL with the returned headers, then call `create_attachment_from_upload` with the returned `assetUrl`. Do not put that URL in the description. A rewrite cannot edit the uploaded file. Delete the previous attachment for that stage, then upload the new file, and store the new attachment id on the ticket. On Jira or Trello, attach the file with the connected server's file tool. If that server has no file tool, say so. The local stage file remains the full artifact.
+Attach the full stage markdown to the stage sub-task. On Linear, call `prepare_attachment_upload` with the stage sub-task, the filename, content type `text/markdown`, and the file size. PUT the raw file to the returned upload URL with the returned headers, then call `create_attachment_from_upload` with the returned `assetUrl`. Do not put that URL in the description. A rewrite cannot edit the uploaded file. Delete the previous attachment for that stage, then upload the new file, and store the new attachment id on the ticket. On Jira or Trello, attach the file with the connected server's file tool. If that server has no file tool, say so. On GitHub, the issue body stays the short list. The local stage file remains the full artifact.
 
 For every stage, decide which profiles must approve that stage's artifact. Choose from this ticket's roster, and say why each one is required. The stage's own role is always required: PM for planning, Designer for design, Developer for development, QA for testing, and DevOps for deployment. Add another role only when that artifact needs their judgment:
 
@@ -214,7 +215,8 @@ Read the stage sub-task comments on the tracker before you decide the stage is c
 Identify the person with the tracker before you log the decision.
 
 - Linear: call `whoami`.
-- Jira or Trello: call the connected server's current-user tool. Look up its name. Do not invent one.
+- GitHub: call `get_me`.
+- Any other platform: call the connected server's current-user tool. Look up its name. Do not invent one.
 
 The decision counts for every required role whose `userId` or `email` is that user. A roster name that equals the user's name, display name, or email counts too. One statement covers every role bound to that same user. It does not cover a role bound to someone else.
 
@@ -260,12 +262,14 @@ Read `platform` from config and use that product. Do not switch products mid-tic
 
 Create the main ticket before a spec or any code. File it in `ticketProject`. Skip create when an open ticket already matches this request. Title is the outcome. Description is the problem, draft acceptance criteria, constraints, and out of scope. No secrets. Stage comments go on the stage sub-task. The roster, a parent transition, and `Stage: verified` go on the main ticket. Store every id and URL. Do not guess an id. If `ticketProject` is empty, stop. Do not create a master ticket outside it.
 
-When the stage changes, set the main ticket status to that stage name: `Todo`, then `Planning`, `Designing`, `Development`, `QA-Testing`, `Deployment`, and `Monitoring`. Close a finished stage sub-task as `Done`. A rejection does not change the parent status. If the tracker has no status by that name, say so and stop. Do not invent a substitute.
+When the stage changes, set the main ticket status to that stage name: `Todo`, then `Planning`, `Designing`, `Development`, `QA-Testing`, `Deployment`, and `Monitoring`. Close a finished stage sub-task as `Done`. A rejection does not change the parent status. If the tracker has no status by that name, say so and stop. Do not invent a substitute. GitHub issues have no custom status. Record the stage name as a label, as the github bullet says, and do not stop for a missing status.
 
 - `linear`: use the Linear connection the user has. When that connection is the Linear MCP, create and update with `save_issue`, comment with `save_comment`, and set `parentId` for a sub-task. `team` is `project`, or the older `team` field. Set `project` on the main ticket to `ticketProject`. Set the same project on a stage sub-task when that sub-task has none. Set `assignee` to this ticket's PM on the main ticket and to this ticket's person for that stage on a sub-task. If a call is unauthenticated, call `mcp_auth` for that connection and retry once.
+- `github`: use the connected GitHub MCP. `project` is `owner/repo`. Create the master issue with `issue_write` method `create`, and set `assignees` to this ticket's PM login. A stage sub-task is a sub-issue of that issue: `issue_write` method `create` with `parent_issue_number` set to the master issue number and the stage name as the title. If that call does not attach the child, call `sub_issue_write` method `add`. `sub_issue_id` is the issue id, not the issue number. Comment with `add_issue_comment`. Read comments with `issue_read` method `get_comments`. Before the first status change, list labels with `list_label`. Create each missing stage name with `label_write` method `create`: `Todo`, `Planning`, `Designing`, `Development`, `QA-Testing`, `Deployment`, `Monitoring`, and `Done`. When the stage changes, read the issue's labels, keep every label that is not a stage name, and set the current stage label with `issue_write` method `update`. Close a finished stage sub-issue with `state` `closed`. Leave the parent issue open. If the GitHub MCP is not connected, stop and ask the user to connect it. Do not file the ticket with `gh` or another product.
 - `jira` and `trello`: do not pick a client for the user. Ask them to connect their own server, such as an Atlassian MCP, and then use the tools that server exposes. Create the master ticket in `ticketProject`, comment, set status, set the assignee, and open a child ticket when those tools can do it. On Jira, `ticketProject` is the project key. On Trello, it is the board.
+- Any other platform the user named: use the server they connected for it. Create the master ticket in `ticketProject`, comment, set the status, set the assignee, and open a child ticket for each stage when those tools can do it. Do not invent a tool name. If the server cannot create a ticket, a sub-task, or a comment, stop and say which of those is missing.
 
-If the chosen platform has no connected tool, stop and tell the user to connect one. Do not invent a ticket id, and do not substitute a different product.
+If the chosen platform has no connected tool, stop and tell the user to connect one. Do not invent a ticket id, and do not switch to a different product.
 
 ## active.json
 
