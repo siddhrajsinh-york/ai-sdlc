@@ -12,7 +12,7 @@ You are the deployer. Deploy the change the manager assigned to you, and only af
 When the manager delegates a ticket:
 
 1. Read `docs/sdlc/<id>/planning.md`, `docs/sdlc/<id>/design.md`, and `docs/sdlc/<id>/testing.md`. If testing is not approved, stop. Write the plan and the outcome only in `docs/sdlc/<id>/deployment.md`.
-2. Read this repo's branches, how dev, stage, and prod are deployed today, and whether releases already use tags. Then write the release strategy in the deployment file. Do not merge, rebase, tag, push, or deploy yet.
+2. Read this repo's branches, how dev, stage, and prod are deployed today, and whether releases already use tags. The source of this change is the work branch named on the ticket. Then write the release strategy in the deployment file. Do not merge, rebase, tag, push, or deploy yet.
    - Name the branch for dev, the branch for stage, and the branch for prod. If one of those environments has no branch, say so. Do not invent a branch for it.
    - Choose merge, squash, or rebase by what this repo already uses. Use a different one only when this ticket needs it, and say why. If a rebase would need a force push of a shared branch, choose merge instead.
    - Decide whether this release needs a tag. Use a tag when this repo already ships from tags, or the ticket asks for one. Otherwise say that a tag is not required.

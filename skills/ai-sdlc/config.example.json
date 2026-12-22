@@ -4,6 +4,7 @@
   "ticketProject": { "name": "", "id": "" },
   "labels": [],
   "designTool": "",
+  "baseBranch": "",
   "models": {
     "source": "",
     "fetchedAt": "",

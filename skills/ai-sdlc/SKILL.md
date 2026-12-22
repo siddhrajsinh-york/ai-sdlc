@@ -139,7 +139,7 @@ Close a stage sub-task only when every role required for that stage has approved
 
 Deployment plan approval does not close the Deployment sub-task. A plan approval does not count as the outcome approval. Close it after every required role has approved the outcome. A deployment skip closes it once every required role has approved the skip, and the main ticket goes to `Monitoring` instead of `Deployment`.
 
-The profile roster and `Stage: verified` stay on the parent. Post `Stage: verified` only after the last required sub-task is `Done`, and in that step set the main ticket to `Monitoring`.
+The profile roster and `Stage: verified` stay on the parent. Post `Stage: verified` only after the last required sub-task is `Done`, and in that step set the main ticket to `Monitoring`. The browser check in Monitoring still has to pass before you treat the ticket as finished.
 
 ## Assignees
 
@@ -251,10 +251,11 @@ Append each decision to `active.json` `approvals`.
 3. Log the confirmed roster on the parent. Leave the parent status at `Todo`. No planning before that comment exists.
 4. Open the Planning sub-task, set the parent status to `Planning`, then delegate planning. Decide which profiles must approve the spec, and log that set on the sub-task. Read the tracker for their approvals. Close Planning and move the parent only when every required profile has approved the current spec.
 5. If design is in scope, open the Designing sub-task and set the parent to `Designing`. Run the UI gate only when the ticket changes a user interface. Otherwise record it as not applicable and do not ask for a design tool. Then run the API gate when the ticket changes an API or data contract. Then run the development-plan gate. Decide which profiles must approve each gate that runs. Close Designing only after the development-plan gate is approved, then set the parent to `Development`. If the whole stage is skipped, that skip needs the same approval, then close it and set the parent to `Development`.
-6. Open the Development sub-task only after the development-plan gate is approved. Set the parent to `Development` and delegate development. Decide which profiles must approve the implementation. Close it only when every one of them has approved.
+6. Open the Development sub-task only after the development-plan gate is approved. Set the parent to `Development`. Create the work branch as the Work branch section says, then delegate development. Decide which profiles must approve the implementation. Close it only when every one of them has approved.
 7. Open the QA-Testing sub-task, set the parent to `QA-Testing`, and delegate testing. Decide which profiles must approve the report. Approve it only after the tester reports every criterion met or a required approver explicitly waives one. Otherwise the rejection stays on this sub-task and the parent stays at `QA-Testing`. Close it only when every required profile has approved.
 8. Deployment, optional. If it is in scope, open the Deployment sub-task, set the parent to `Deployment`, and delegate the plan. The plan names the dev, stage, and prod branches, the merge, squash, or rebase choice, whether a tag is required, and how conflicts keep the new feature and existing features working. Decide which profiles must approve it. Plan approval does not close it. The deployer runs only after every required role has approved the plan. A failed check or rollback is a rejection on this sub-task. Close it only after every required role has approved the outcome. If deployment is out of scope, log the skip on the Deployment sub-task and close it only after every required role has approved that skip. Do not leave the parent at `Deployment`.
 9. Post `Stage: verified` on the parent only after the QA-Testing sub-task is `Done` and the Deployment sub-task is `Done`. In that same step, set the parent status to `Monitoring`.
+10. In Monitoring, ask the user for the localhost link and how to sign in, open that link in the browser, and test the feature. Follow the Monitoring section. Do not treat the ticket as finished until that check passes, or the user says there is no page to open.
 
 ## Tracker
 
@@ -278,6 +279,8 @@ If the chosen platform has no connected tool, stop and tell the user to connect 
   "id": "TEAM-1",
   "url": "https://linear.app/...",
   "stage": "planning",
+  "branch": "TEAM-1-short-title",
+  "baseBranch": "dev",
   "specs": {
     "planning": "docs/sdlc/TEAM-1/planning.md",
     "design": "docs/sdlc/TEAM-1/design.md"
@@ -306,6 +309,24 @@ If the chosen platform has no connected tool, stop and tell the user to connect 
 
 An assignment entry is `stage`, `agent`, `model`, and `reason`. An approval entry is `stage`, `decision`, `approver`, `role`, `at`, `artifact`, and `subtask`.
 
+## Work branch
+
+Create the work branch when Development starts, after the development plan is approved and before the developer edits code. Planning and design do not create it. Development happens on that branch.
+
+1. If the working tree has changes that are not this ticket, stop and say so. Do not carry them onto the new branch.
+2. Choose the base branch. If `baseBranch` is already saved in config, use it. Otherwise read the repo's branches. Use `dev` when that branch exists. Otherwise use the default branch. Save the choice as `baseBranch` in config. Check out that base. If it tracks a remote and is behind, update it with a fast-forward only. If that update fails, stop.
+3. Name the branch so the tracker can link it. If the tracker returns a branch name for this ticket, use that exact name. Otherwise use the ticket id, then a short slug from the title. Keep the ticket id exactly as the tracker prints it.
+   - Linear: the issue identifier, such as `SID-14-short-title`. Linear links a branch, commit, or pull request when that identifier is in the branch name or the pull request title.
+   - Jira: the work item key in uppercase, such as `PROJ-123-short-title`. Jira links the branch, the commit, and the pull request only when that key is in the branch name, the commit message, and the pull request title. `proj-123` does not match.
+   - GitHub: the issue number, such as `14-short-title`. The pull request description includes `Fixes #14` so GitHub links the pull request to the issue.
+   - Trello: the card short id, the part after `/c/` in the card URL, such as `a1B2c3D4-short-title`. Put that short id in the branch name, the commit message, and the pull request title.
+   - Any other platform: put the ticket id the tracker returned in the branch name, every commit message, and the pull request title.
+4. If a branch for this ticket id already exists, check it out and reuse it. Do not create a second one. Otherwise create the branch from the base and check it out.
+5. Push the branch and set its upstream. Do not force-push. If the push is refused, stop and say so.
+6. Store `branch` and `baseBranch` on the ticket file. Comment the branch name and the base on the parent ticket.
+
+Stay on that branch for the rest of the ticket. When a pull request is opened, its title contains the ticket id, and its description uses the linking line for that platform above. Every commit message starts with the ticket id.
+
 ## Stage files
 
 Each stage has one file. A stage reads earlier files and writes only its own.
@@ -326,3 +347,23 @@ Record the path in `specs`. An older `docs/sdlc/<id>.md` is the planning file fo
 - `Approval: approved` — on the stage sub-task. Set that sub-task to `Done` and the parent status to the next stage only after every required role has approved.
 - `Stage: deployment` — on the Deployment sub-task. Close it only after every required role has approved the outcome, or every required role has approved the skip.
 - `Stage: verified` — parent comment after the last required sub-task is `Done`. Parent status: `Monitoring`.
+- `Stage: monitoring` — parent comment after the browser check. Parent status stays `Monitoring`. No secrets.
+
+## Monitoring
+
+Once the parent is `Monitoring`, check the implemented feature in a browser before you treat the ticket as finished.
+
+Ask the user for two things, and wait:
+
+- The localhost link where the app is running, such as `http://localhost:3000`.
+- How to sign in. That may be a user and password, a token, a cookie, or none.
+
+Do not save the password, token, or cookie in the ticket, the spec, a comment, the config, or a log. Use it only to sign in during this check.
+
+Open that link with the browser tools this agent has. Sign in when the page asks. Then use the feature the way a person would: follow the acceptance criteria, click, type, and submit. A screenshot of the first screen is not the check. Also try an empty or error path the spec names, when the feature has one.
+
+If this agent has no browser tool, stop and say so. Do not claim the check passed.
+
+Post a short comment on the parent: the link you opened, what you tried, and whether the feature worked. Do not include the sign-in secret. If the feature failed, name the gap and send it back to development. Leave the parent on `Monitoring`.
+
+If the user says this ticket has no page to open, record that on the parent and do not invent a screen.
